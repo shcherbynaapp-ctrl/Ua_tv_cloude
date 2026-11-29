@@ -1,0 +1,258 @@
+package ua.efir.tv.data
+
+import android.content.Context
+import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.text.Collator
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+
+sealed interface LoadState {
+    data object Loading : LoadState
+    data object Ready : LoadState
+    data class Error(val message: String) : LoadState
+}
+
+data class ScanState(
+    val running: Boolean = false,
+    val checked: Int = 0,
+    val total: Int = 0,
+    val online: Int = 0,
+    val lastScan: Long = 0L,
+) {
+    val progress: Float get() = if (total == 0) 0f else checked.toFloat() / total
+}
+
+data class EpgState(
+    val loading: Boolean = false,
+    val programmes: Map<String, List<Programme>> = emptyMap(),
+    val error: String? = null,
+)
+
+/** Канал разом зі статусом перевірки і робочим потоком. */
+data class ChannelUi(
+    val channel: Channel,
+    val status: StreamStatus,
+    /** Індекс потоку, який варто відтворювати першим. */
+    val preferredStream: Int,
+)
+
+class Repository(private val context: Context) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val prefs = Prefs(context)
+
+    private val _load = MutableStateFlow<LoadState>(LoadState.Loading)
+    val load: StateFlow<LoadState> = _load.asStateFlow()
+
+    private val _channels = MutableStateFlow<List<Channel>>(emptyList())
+    val channels: StateFlow<List<Channel>> = _channels.asStateFlow()
+
+    /** Поточні результати: id -> індекс робочого потоку, -1 = не працює, -2 = перевіряється. */
+    private val _results = MutableStateFlow<Map<String, Int>>(emptyMap())
+
+    private val _scan = MutableStateFlow(ScanState())
+    val scan: StateFlow<ScanState> = _scan.asStateFlow()
+
+    private val _epg = MutableStateFlow(EpgState())
+    val epg: StateFlow<EpgState> = _epg.asStateFlow()
+
+    private var scanJob: Job? = null
+    private var epgJob: Job? = null
+
+    /** Усі канали зі статусом, з урахуванням налаштувань. Українські канали першими. */
+    val visible: StateFlow<List<ChannelUi>> =
+        combine(_channels, _results, prefs.settings, _scan) { channels, results, settings, scan ->
+            channels.mapNotNull { ch ->
+                val r = results[ch.id]
+                val status = when {
+                    r == null -> StreamStatus.UNKNOWN
+                    r == CHECKING -> StreamStatus.CHECKING
+                    r >= 0 -> StreamStatus.ONLINE
+                    else -> StreamStatus.OFFLINE
+                }
+                val show = when {
+                    settings.hideGeoBlocked && ch.geoBlocked -> false
+                    !settings.onlyWorking -> true
+                    status == StreamStatus.ONLINE -> true
+                    // Поки йде перша перевірка і даних ще немає, не ховаємо канал зовсім:
+                    // він з'явиться або зникне щойно буде перевірений.
+                    status == StreamStatus.UNKNOWN && !scan.running && scan.lastScan == 0L -> true
+                    else -> false
+                }
+                if (show) ChannelUi(ch, status, if (r != null && r >= 0) r else 0) else null
+            }
+        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    private val cacheDir = File(context.filesDir, "playlists").apply { mkdirs() }
+
+    init {
+        val (time, cached) = prefs.readScan()
+        _results.value = cached
+        _scan.value = ScanState(lastScan = time, online = cached.values.count { it >= 0 })
+    }
+
+    /** Завантажує плейлисти (спершу з кешу, потім з мережі) і запускає перевірку потоків. */
+    fun start(forceNetwork: Boolean = false) {
+        scope.launch {
+            if (_channels.value.isEmpty()) _load.value = LoadState.Loading
+            val settings = prefs.settings.value
+            val sources = Sources.all.filter { it.id in settings.sourceIds }.ifEmpty { Sources.defaults }
+
+            // 1. Миттєво показуємо кеш з минулого запуску.
+            if (!forceNetwork && _channels.value.isEmpty()) {
+                val cached = sources.mapNotNull { readCache(it) }
+                if (cached.isNotEmpty()) {
+                    setChannels(cached.flatMap { M3uParser.parse(it) })
+                    _load.value = LoadState.Ready
+                }
+            }
+
+            // 2. Оновлюємо з мережі.
+            val texts = withContext(Dispatchers.IO) {
+                sources.map { src ->
+                    async {
+                        try {
+                            Http.getText(src.url).also { writeCache(src, it) }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Не вдалося завантажити ${src.url}", e)
+                            readCache(src)
+                        }
+                    }
+                }.awaitAll().filterNotNull()
+            }
+            if (texts.isEmpty()) {
+                if (_channels.value.isEmpty()) {
+                    _load.value = LoadState.Error("Не вдалося завантажити список каналів. Перевірте інтернет.")
+                }
+                return@launch
+            }
+            setChannels(texts.flatMap { M3uParser.parse(it) })
+            _load.value = LoadState.Ready
+
+            rescan()
+            loadEpg()
+        }
+    }
+
+    private fun setChannels(entries: List<M3uParser.Entry>) {
+        val collator = Collator.getInstance(Locale.forLanguageTag("uk"))
+        _channels.value = M3uParser.toChannels(entries)
+            .filter { ch -> ch.categories.none { it in Categories.hidden } }
+            .sortedWith(compareBy<Channel> { !it.isUkrainian }.thenComparator { a, b -> collator.compare(a.name, b.name) })
+    }
+
+    /** Перевіряє всі канали і зберігає результат. Список оновлюється під час перевірки. */
+    fun rescan() {
+        scanJob?.cancel()
+        val channels = _channels.value
+        if (channels.isEmpty()) return
+        scanJob = scope.launch {
+            val live = ConcurrentHashMap<String, Int>()
+            _scan.update { it.copy(running = true, checked = 0, total = channels.size, online = 0) }
+            // Канали, що працювали минулого разу, лишаються видимими, доки не перевіримо знову.
+            val previous = _results.value
+            _results.value = channels.associate { it.id to (previous[it.id]?.takeIf { v -> v >= 0 } ?: CHECKING) }
+
+            // Спершу перевіряємо робочий минулого разу потік, щоб пришвидшити перевірку.
+            val ordered = channels.map { ch ->
+                val prev = previous[ch.id] ?: -1
+                if (prev > 0 && prev < ch.streams.size) {
+                    ch.copy(streams = listOf(ch.streams[prev]) + ch.streams.filterIndexed { i, _ -> i != prev })
+                } else ch
+            }
+            val result = StreamChecker.checkAll(ordered) { id, idx ->
+                val original = channels.first { it.id == id }
+                val orderedCh = ordered.first { it.id == id }
+                val realIdx = if (idx >= 0) original.streams.indexOf(orderedCh.streams[idx]) else -1
+                live[id] = realIdx
+                _results.update { it + (id to realIdx) }
+                _scan.update { s ->
+                    s.copy(checked = s.checked + 1, online = s.online + if (realIdx >= 0) 1 else 0)
+                }
+            }
+            val now = System.currentTimeMillis()
+            val final = result.mapValues { live[it.key] ?: -1 }
+            _results.value = final
+            prefs.writeScan(now, final)
+            _scan.update { it.copy(running = false, lastScan = now) }
+        }
+    }
+
+    /** Повідомлення від плеєра: потік не відтворюється або вдалося відтворити інший. */
+    fun reportPlayback(channelId: String, workingIndex: Int) {
+        _results.update { it + (channelId to workingIndex) }
+    }
+
+    fun loadEpg(force: Boolean = false) {
+        val settings = prefs.settings.value
+        if (!settings.epgEnabled || settings.epgUrls.isEmpty()) {
+            _epg.value = EpgState()
+            return
+        }
+        if (!force && (_epg.value.loading || _epg.value.programmes.isNotEmpty())) return
+        epgJob?.cancel()
+        epgJob = scope.launch(Dispatchers.IO) {
+            _epg.update { it.copy(loading = true, error = null) }
+            val channels = _channels.value
+            val now = System.currentTimeMillis()
+            val from = now - 6 * HOUR
+            val to = now + 36 * HOUR
+            val merged = HashMap<String, List<Programme>>()
+            var lastError: String? = null
+            for (url in settings.epgUrls) {
+                try {
+                    val file = File(context.cacheDir, "epg_" + url.hashCode().toUInt().toString(16))
+                    if (force || !file.exists() || now - file.lastModified() > 6 * HOUR) {
+                        Http.open(url, connectTimeoutMs = 20_000, readTimeoutMs = 60_000).use { r ->
+                            if (r.code !in 200..299) throw java.io.IOException("HTTP ${r.code}")
+                            file.outputStream().use { out -> r.body.copyTo(out) }
+                        }
+                    }
+                    val parsed = file.inputStream().use { EpgParser.parse(it, channels, from, to) }
+                    for ((id, list) in parsed) if (id !in merged) merged[id] = list
+                } catch (e: Exception) {
+                    Log.w(TAG, "EPG $url", e)
+                    lastError = "Не вдалося завантажити телепрограму"
+                }
+            }
+            _epg.value = EpgState(loading = false, programmes = merged, error = if (merged.isEmpty()) lastError else null)
+        }
+    }
+
+    fun channel(id: String): Channel? = _channels.value.firstOrNull { it.id == id }
+
+    fun nowPlaying(id: String, now: Long = System.currentTimeMillis()): Programme? =
+        _epg.value.programmes[id]?.firstOrNull { it.isLive(now) }
+
+    fun upcoming(id: String, now: Long = System.currentTimeMillis()): List<Programme> =
+        _epg.value.programmes[id]?.filter { it.stop > now }.orEmpty()
+
+    private fun cacheFile(src: Source) = File(cacheDir, src.id.replace(':', '_') + ".m3u")
+
+    private fun readCache(src: Source): String? = cacheFile(src).takeIf { it.exists() }?.readText()
+
+    private fun writeCache(src: Source, text: String) {
+        runCatching { cacheFile(src).writeText(text) }
+    }
+
+    companion object {
+        private const val TAG = "EfirRepo"
+        const val CHECKING = -2
+        private const val HOUR = 60 * 60 * 1000L
+    }
+}
