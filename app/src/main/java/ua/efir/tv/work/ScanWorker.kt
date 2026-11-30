@@ -38,6 +38,8 @@ class ScanWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                         .setRequiresBatteryNotLow(true)
                         .build(),
                 )
+                // Перший запуск не одразу: при відкритті додаток і так перевіряє канали.
+                .setInitialDelay(4, TimeUnit.HOURS)
                 .build()
             wm.enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, request)
         }

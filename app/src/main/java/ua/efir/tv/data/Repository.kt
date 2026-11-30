@@ -8,6 +8,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.Collator
@@ -75,6 +80,8 @@ class Repository(private val context: Context) {
 
     @Volatile private var meta: Map<String, ChannelMeta> = emptyMap()
     private var scanJob: Job? = null
+    /** Лише одна перевірка одночасно (додаток і фонова робота не дублюють одна одну). */
+    private val scanLock = Mutex()
     private var epgJob: Job? = null
 
     /** Усі канали зі статусом, з урахуванням налаштувань. Українські канали першими. */
@@ -192,9 +199,13 @@ class Repository(private val context: Context) {
 
     /** Перевіряє всі канали і зберігає результат. Список оновлюється під час перевірки. */
     fun rescan() {
-        scanJob?.cancel()
+        val previous = scanJob
+        previous?.cancel()
         if (_channels.value.isEmpty()) return
-        scanJob = scope.launch { scanNow() }
+        scanJob = scope.launch {
+            previous?.join()
+            scanLock.withLock { scanLocked() }
+        }
     }
 
     /** Завантажує канали з кешу (для фонової перевірки, коли додаток закритий). */
@@ -210,8 +221,18 @@ class Repository(private val context: Context) {
 
     /** Перевіряє всі канали і чекає завершення. */
     suspend fun scanNow() {
+        if (scanLock.isLocked) {
+            // Перевірка вже йде: просто чекаємо її завершення.
+            scanLock.withLock { }
+            return
+        }
+        scanLock.withLock { scanLocked() }
+    }
+
+    private suspend fun scanLocked() = coroutineScope {
         val channels = _channels.value
-        if (channels.isEmpty()) return
+        if (channels.isEmpty()) return@coroutineScope
+        var publisher: Job? = null
         try {
             val live = ConcurrentHashMap<String, Int>()
             _scan.update { it.copy(running = true, checked = 0, total = channels.size, online = 0) }
@@ -226,24 +247,38 @@ class Repository(private val context: Context) {
                     ch.copy(streams = listOf(ch.streams[prev]) + ch.streams.filterIndexed { i, _ -> i != prev })
                 } else ch
             }
-            val result = StreamChecker.checkAll(ordered) { id, idx ->
-                val original = channels.first { it.id == id }
-                val orderedCh = ordered.first { it.id == id }
-                val realIdx = if (idx >= 0) original.streams.indexOf(orderedCh.streams[idx]) else -1
-                live[id] = realIdx
-                _results.update { it + (id to realIdx) }
-                _scan.update { s ->
-                    s.copy(checked = s.checked + 1, online = s.online + if (realIdx >= 0) 1 else 0)
+            val byIdOriginal = channels.associateBy { it.id }
+            val byIdOrdered = ordered.associateBy { it.id }
+            val base = _results.value
+            // Інтерфейс оновлюємо пачками раз на пів секунди, а не після кожного каналу:
+            // інакше на слабких пристроях головний потік не встигає і додаток «зависає».
+            publisher = launch {
+                while (isActive) {
+                    delay(500)
+                    publish(base, live)
                 }
             }
+            val result = StreamChecker.checkAll(ordered) { id, idx ->
+                val original = byIdOriginal.getValue(id)
+                val orderedCh = byIdOrdered.getValue(id)
+                live[id] = if (idx >= 0) original.streams.indexOf(orderedCh.streams[idx]) else -1
+            }
+            publisher.cancel()
             val now = System.currentTimeMillis()
             val final = result.mapValues { live[it.key] ?: -1 }
             _results.value = final
             prefs.writeScan(now, final)
             _scan.update { it.copy(running = false, lastScan = now) }
         } finally {
+            publisher?.cancel()
             _scan.update { it.copy(running = false) }
         }
+    }
+
+    private fun publish(base: Map<String, Int>, live: Map<String, Int>) {
+        val snapshot = HashMap(live)
+        _results.value = base + snapshot
+        _scan.update { it.copy(checked = snapshot.size, online = snapshot.values.count { v -> v >= 0 }) }
     }
 
     /** Чи свіжа остання перевірка (для фонового запуску). */
