@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,7 +65,11 @@ fun GuideScreen(actions: ChannelActions, modifier: Modifier = Modifier, onBack: 
     val now = rememberNow()
     var selected by remember { mutableStateOf<Pair<Channel, Programme>?>(null) }
 
-    val rows = remember(visible, epg) { visible.filter { !epg.programmes[it.channel.id].isNullOrEmpty() } }
+    // Лише канали, для яких є програма на найближчі години: без порожніх рядків.
+    val rows = remember(visible, epg, now / HALF_HOUR) {
+        val until = now + 3 * 60 * 60 * 1000L
+        visible.filter { v -> epg.programmes[v.channel.id]?.any { it.stop > now && it.start < until } == true }
+    }
     val ids = remember(rows) { rows.map { it.channel.id } }
     val start = remember(now / HALF_HOUR) { (now - 60 * 60 * 1000L) / HALF_HOUR * HALF_HOUR }
     val end = remember(epg, start) {
@@ -147,7 +152,10 @@ fun GuideScreen(actions: ChannelActions, modifier: Modifier = Modifier, onBack: 
                                         .clickable { selected = item.channel to p }
                                         .padding(horizontal = 10.dp, vertical = 8.dp),
                                 ) {
-                                    Column {
+                                    // Назва «прилипає» до лівого краю екрана, якщо передача почалась раніше.
+                                    val xPx = with(density) { x.toPx() }
+                                    val maxShift = with(density) { (w - 90.dp).toPx() }.coerceAtLeast(0f)
+                                    Column(Modifier.offset { IntOffset((hs.value - xPx).coerceIn(0f, maxShift).toInt(), 0) }) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
                                                 formatTime(p.start),
