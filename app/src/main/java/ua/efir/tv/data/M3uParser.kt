@@ -130,7 +130,7 @@ object M3uParser {
 
     fun normalizeName(name: String): String =
         name.lowercase()
-            .replace(Regex("""(?U)\b(hd|fhd|uhd|sd|4k|tv|тб|тв|channel|канал)\b"""), "")
+            .replace(Regex("""\b(hd|fhd|uhd|sd|4k|tv|тб|тв|channel|канал)\b"""), "")
             .replace(Regex("""[^\p{L}\p{N}]"""), "")
 
     private fun qualityRank(q: String?): Int = q?.dropLast(1)?.toIntOrNull() ?: 0

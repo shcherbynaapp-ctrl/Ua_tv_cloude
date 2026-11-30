@@ -40,7 +40,7 @@ object Regions {
         val n = name.lowercase()
         // "Сум" занадто коротке: перевіряємо як окреме слово.
         return all.filter { r ->
-            r.keywords.any { k -> if (k.length <= 3) Regex("""(?U)\b${Regex.escape(k)}\b""").containsMatchIn(n) else n.contains(k) }
+            r.keywords.any { k -> if (k.length <= 3) Regex("""\b${Regex.escape(k)}\b""").containsMatchIn(n) else n.contains(k) }
         }.map { it.code }.toSet()
     }
 }
