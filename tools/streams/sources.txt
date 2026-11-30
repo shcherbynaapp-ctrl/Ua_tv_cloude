@@ -1,0 +1,24 @@
+# Публічні плейлисти, з яких збираємо додаткові потоки українських каналів.
+# Формат: <власник/репозиторій> <шлях у репозиторії>. Перший рядок (iptv-org) додаток уже читає сам,
+# тож його потоки йдуть лише в ua-all.m3u, а в ua-extra.m3u потрапляє тільки те, чого в iptv-org немає.
+iptv-org/iptv streams/ua.m3u
+Free-TV/IPTV playlist.m3u8
+iprd-org/iprd streams/ua/ua.m3u
+kilirushi/iptv ua.m3u
+gpucc/iptv_nexus iptv/streams/ua.m3u
+uAltair/Playlists KS.m3u
+Karto4an/iptv ukr.m3u
+TonyBlanco/iptv app/public/streams/countries/ua_freetv.m3u
+NewtonAdhikari/Nexotv channel list/sources/ua.m3u
+aria-tv/aria aria+/ukraine.m3u
+aria-tv/aria stable/ukraine.m3u
+mooritexxx/IPTV-Channels streams/ua.m3u
+simon-lzw/iptv-scraper output/countries/UA.m3u
+psychokiller90/iptv-autopilot playlists/countries/ua.m3u
+nexonic-technologies/nexonic-iptv playlists/countries/ua.m3u
+nexonic-technologies/nexonic-iptv playlists/languages/uk.m3u
+IMAN-Py/open-tv-atlas playlists/ukr/general.m3u
+IMAN-Py/open-tv-atlas playlists/ukr/sd.m3u
+IMAN-Py/open-tv-atlas playlists/ukr/sports.m3u
+IMAN-Py/open-tv-atlas playlists/ukr/culture.m3u
+0uand/iptv-mundial countries/ua.m3u
