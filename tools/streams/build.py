@@ -114,8 +114,12 @@ def collect(channels, byname, excluded, bad_url):
             total += 1
             tvg = e["attrs"].get("tvg-id") or ""
             tid, _, feed = tvg.partition("@")
-            cid = lower.get(tid.lower()) or byname.get(norm(e["title"])) \
-                or byname.get(norm(e["attrs"].get("tvg-name", "")))
+            cid = lower.get(tid.lower())
+            # За назвою зіставляємо лише записи без чужого tvg-id і без чужої країни,
+            # інакше "Inter TV" з Венесуели стане українським "Інтером".
+            country = e["attrs"].get("tvg-country", "").upper()
+            if not cid and not tid and country in ("", "UA"):
+                cid = byname.get(norm(e["title"])) or byname.get(norm(e["attrs"].get("tvg-name", "")))
             if not cid or excluded(cid) or bad_url(e["url"]):
                 continue
             key = re.sub(r"^https?://", "", e["url"]).rstrip("/")
