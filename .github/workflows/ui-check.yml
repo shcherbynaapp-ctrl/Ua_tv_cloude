@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ui-check
+  cancel-in-progress: true
+
 jobs:
   emulator:
     runs-on: ubuntu-latest

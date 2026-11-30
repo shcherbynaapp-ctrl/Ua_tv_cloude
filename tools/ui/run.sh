@@ -3,7 +3,7 @@
 set -x
 OUT=ui-out
 mkdir -p $OUT
-shot() { sleep "${2:-4}"; adb exec-out screencap -p > "$OUT/$1.png"; adb logcat -d -b crash > "$OUT/crash.txt"; }
+shot() { sleep "${2:-4}"; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; adb exec-out screencap -p > "$OUT/$1.png"; adb logcat -d -b crash > "$OUT/crash.txt"; }
 tap() { python3 tools/ui/tap.py "$1"; }
 adb install -r Efir.apk
 adb logcat -c; adb logcat -b crash -c
