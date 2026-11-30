@@ -53,9 +53,21 @@ object Http {
         throw IOException("Забагато редиректів")
     }
 
-    fun getText(url: String): String =
-        open(url).use { r ->
-            if (r.code !in 200..299) throw IOException("HTTP ${r.code}")
-            r.body.bufferedReader(Charsets.UTF_8).readText()
+    /** Текст за адресою; при тимчасовому збої мережі пробує ще двічі. */
+    fun getText(url: String): String {
+        var last: IOException? = null
+        repeat(3) { attempt ->
+            try {
+                return open(url).use { r ->
+                    if (r.code !in 200..299) throw IOException("HTTP ${r.code}")
+                    r.body.bufferedReader(Charsets.UTF_8).readText()
+                }
+            } catch (e: IOException) {
+                last = e
+                if (e.message?.startsWith("HTTP 4") == true) throw e
+                Thread.sleep(800L * (attempt + 1))
+            }
         }
+        throw last ?: IOException("Помилка мережі")
+    }
 }

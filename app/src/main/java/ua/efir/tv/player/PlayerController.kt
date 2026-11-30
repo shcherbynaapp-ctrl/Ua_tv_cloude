@@ -1,6 +1,10 @@
 package ua.efir.tv.player
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -17,6 +21,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import ua.efir.tv.EfirApp
 import ua.efir.tv.data.Channel
 import ua.efir.tv.data.Http
@@ -46,11 +51,35 @@ class PlayerController(private val context: Context, val playlist: List<String>,
     val channel: Channel? get() = EfirApp.repo.channel(channelId)
 
     private var triedAsHls = false
+    /** Скільки разів поспіль перепідключались до поточного потоку. */
+    private var sameStreamRetries = 0
+    /** Чи вже грав цей канал у цьому сеансі (тоді збій скоріше тимчасовий). */
+    private var hadPlayback = false
+    /** Скільки разів пройшли всі потоки по колу. */
+    private var rounds = 0
+
+    private val main = Handler(Looper.getMainLooper())
+    private val stallWatchdog = Runnable {
+        // Буферизація зависла: вважаємо потік несправним і йдемо далі.
+        if (player.playbackState == Player.STATE_BUFFERING) {
+            handleError(PlaybackException("stall", null, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT))
+        }
+    }
+    private val retryRunnable = Runnable { reloadCurrent() }
+
+    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            // Інтернет повернувся: якщо канал упав, автоматично вмикаємо його знову.
+            main.post { if (error != null) { rounds = 0; playCurrent(streamIndex) } }
+        }
+    }
 
     val player: ExoPlayer = ExoPlayer.Builder(context)
         .setLoadControl(
             DefaultLoadControl.Builder()
-                .setBufferDurationsMs(8_000, 30_000, 1_500, 3_000)
+                .setBufferDurationsMs(12_000, 45_000, 1_500, 3_500)
+                .setPrioritizeTimeOverSizeThresholds(true)
                 .build(),
         )
         .build()
@@ -64,8 +93,13 @@ class PlayerController(private val context: Context, val playlist: List<String>,
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     buffering = state == Player.STATE_BUFFERING
+                    main.removeCallbacks(stallWatchdog)
+                    if (state == Player.STATE_BUFFERING) main.postDelayed(stallWatchdog, STALL_MS)
                     if (state == Player.STATE_READY) {
                         error = null
+                        hadPlayback = true
+                        sameStreamRetries = 0
+                        rounds = 0
                         EfirApp.repo.reportPlayback(channelId, streamIndex)
                     }
                 }
@@ -83,7 +117,19 @@ class PlayerController(private val context: Context, val playlist: List<String>,
         }
 
     init {
+        runCatching { connectivity?.registerDefaultNetworkCallback(networkCallback) }
         playCurrent()
+    }
+
+    private fun online(): Boolean {
+        val cm = connectivity ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    private fun reloadCurrent() {
+        val ch = channel ?: return
+        ch.streams.getOrNull(streamIndex)?.let { load(it, forceHls = triedAsHls) }
     }
 
     fun playCurrent(startStream: Int? = null) {
@@ -94,6 +140,9 @@ class PlayerController(private val context: Context, val playlist: List<String>,
         }
         error = null
         triedAsHls = false
+        sameStreamRetries = 0
+        main.removeCallbacks(retryRunnable)
+        if (startStream == null) { hadPlayback = false; rounds = 0 }
         val preferred = startStream
             ?: EfirApp.repo.visible.value.firstOrNull { it.channel.id == ch.id }?.preferredStream
             ?: 0
@@ -117,7 +166,10 @@ class PlayerController(private val context: Context, val playlist: List<String>,
             else -> null
         }
         val item = MediaItem.Builder().setUri(url).apply { if (mime != null) setMimeType(mime) }.build()
-        val source = DefaultMediaSourceFactory(http).createMediaSource(item)
+        val source = DefaultMediaSourceFactory(http)
+            // Окремі сегменти HLS інколи не віддаються з першого разу: пробуємо кілька разів.
+            .setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(6))
+            .createMediaSource(item)
         buffering = true
         player.setMediaSource(source)
         player.prepare()
@@ -125,7 +177,14 @@ class PlayerController(private val context: Context, val playlist: List<String>,
     }
 
     private fun handleError(e: PlaybackException) {
+        main.removeCallbacks(stallWatchdog)
         val ch = channel ?: return
+        // Немає інтернету: не перебираємо потоки, а чекаємо на з'єднання.
+        if (!online()) {
+            buffering = false
+            error = "Немає інтернету. Канал увімкнеться сам, щойно з'єднання повернеться"
+            return
+        }
         val stream = ch.streams.getOrNull(streamIndex)
         // Багато потоків без розширення .m3u8 насправді HLS: пробуємо ще раз як HLS.
         if (stream != null && !triedAsHls && !stream.url.contains(".m3u8", true) && !stream.url.contains(".mpd", true)) {
@@ -138,11 +197,28 @@ class PlayerController(private val context: Context, val playlist: List<String>,
             player.prepare()
             return
         }
+        // Потік уже грав і обірвався: кілька разів перепідключаємось до нього ж.
+        if (hadPlayback && sameStreamRetries < 3) {
+            sameStreamRetries++
+            buffering = true
+            main.postDelayed(retryRunnable, 1_000L shl (sameStreamRetries - 1))
+            return
+        }
         // Пробуємо наступний резервний потік.
         if (streamIndex < ch.streams.lastIndex) {
+            sameStreamRetries = 0
             streamIndex++
             triedAsHls = false
             load(ch.streams[streamIndex], forceHls = false)
+            return
+        }
+        // Канал щойно грав: пройдемо всі потоки ще раз, перш ніж здатися.
+        if (hadPlayback && rounds < 1) {
+            rounds++
+            streamIndex = 0
+            sameStreamRetries = 0
+            triedAsHls = false
+            load(ch.streams[0], forceHls = false)
             return
         }
         EfirApp.repo.reportPlayback(ch.id, -1)
@@ -174,5 +250,13 @@ class PlayerController(private val context: Context, val playlist: List<String>,
         }
     }
 
-    fun release() = player.release()
+    fun release() {
+        main.removeCallbacksAndMessages(null)
+        runCatching { connectivity?.unregisterNetworkCallback(networkCallback) }
+        player.release()
+    }
+
+    private companion object {
+        const val STALL_MS = 20_000L
+    }
 }

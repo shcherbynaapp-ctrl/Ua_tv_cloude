@@ -58,7 +58,15 @@ import ua.efir.tv.data.Categories
 import ua.efir.tv.data.ChannelUi
 import ua.efir.tv.data.EpgState
 import ua.efir.tv.data.LoadState
+import ua.efir.tv.data.Programme
 import ua.efir.tv.data.ScanState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.ui.graphics.Brush
+import java.util.Calendar
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** Групи для фільтра на головній: id -> категорії iptv-org. */
 private val homeFilters = listOf(
@@ -79,11 +87,25 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
     val scan by repo.scan.collectAsStateWithLifecycle()
     val epg by repo.epg.collectAsStateWithLifecycle()
     val recents by repo.prefs.recents.collectAsStateWithLifecycle()
+    val favorites by repo.prefs.favorites.collectAsStateWithLifecycle()
     val now = rememberNow()
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
 
     val byId = remember(visible) { visible.associateBy { it.channel.id } }
+    val allIds = remember(visible) { visible.map { it.channel.id } }
+    // Передача, що йде зараз, для кожного каналу: рахуємо один раз, а не в кожній картці.
+    val live = remember(epg, now) {
+        val m = HashMap<String, Programme>()
+        for ((id, list) in epg.programmes) list.firstOrNull { it.isLive(now) }?.let { m[id] = it }
+        m
+    }
     val recentItems = remember(byId, recents) { recents.mapNotNull { byId[it] } }
+    val continueItem = recentItems.firstOrNull()
+    val onAir = remember(visible, live, favorites) {
+        visible.filter { it.channel.id in live }
+            .sortedWith(compareBy<ChannelUi>({ it.channel.id !in favorites }, { !it.channel.isUkrainian }))
+            .take(15)
+    }
     val filters = remember(visible) {
         homeFilters.filter { (_, cats) -> visible.any { v -> v.channel.categories.any { it in cats } } }
     }
@@ -92,55 +114,55 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
         if (cats == null) visible else visible.filter { v -> v.channel.categories.any { it in cats } }
     }
     val gridIds = remember(grid) { grid.map { it.channel.id } }
-    val hero = remember(visible, epg, now) {
-        // Канал з програмою, що зараз іде, інакше перший український.
-        visible.firstOrNull { it.channel.isUkrainian && epg.programmes[it.channel.id]?.any { p -> p.isLive(now) } == true }
-            ?: visible.firstOrNull { it.channel.isUkrainian } ?: visible.firstOrNull()
-    }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(108.dp),
+        columns = GridCells.Adaptive(160.dp),
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 28.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        full { Header(onSearch, onGuide) }
-        full { ScanBanner(scan, visible.size) }
+        full("header") { Header(now, onSearch, onGuide) }
+        if (scan.running) full("scan") { ScanBanner(scan, visible.size) }
 
         // Заглушки, поки йде перше завантаження.
         if (visible.isEmpty() && load !is LoadState.Error) {
-            full { Box(Modifier.fillMaxWidth().height(200.dp).shimmer(RoundedCornerShape(28.dp))) }
-            items(9) { Box(Modifier.fillMaxWidth().aspectRatio(0.72f).shimmer(RoundedCornerShape(20.dp))) }
+            full("sk1") { Box(Modifier.fillMaxWidth().height(104.dp).shimmer(RoundedCornerShape(24.dp))) }
+            full("sk2") {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    repeat(2) { Box(Modifier.width(272.dp).height(156.dp).shimmer(RoundedCornerShape(22.dp))) }
+                }
+            }
+            items(8, contentType = { "sk" }) { Box(Modifier.fillMaxWidth().height(128.dp).shimmer(RoundedCornerShape(20.dp))) }
         }
 
         val loadState = load
         if (loadState is LoadState.Error && visible.isEmpty()) {
-            full {
+            full("error") {
                 EmptyState("Немає з'єднання", loadState.message) {
                     Button(onClick = { repo.start(forceNetwork = true) }) { Text("Спробувати ще") }
                 }
             }
         }
 
-        if (recentItems.isNotEmpty()) {
-            full { Text("Нещодавно дивились", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp)) }
-            full {
-                val ids = recentItems.map { it.channel.id }
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    items(recentItems, key = { it.channel.id }) { item ->
-                        Column(
-                            Modifier.width(76.dp).clip(RoundedCornerShape(16.dp)).focusRing().clickable { actions.play(item.channel.id, ids) },
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            LogoTile(item.channel, size = 76.dp, corner = 20.dp)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                item.channel.name,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = EfirColors.Text.copy(alpha = 0.85f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+        if (continueItem != null) {
+            full("continue") {
+                ContinueCard(continueItem, live[continueItem.channel.id], now) {
+                    actions.play(continueItem.channel.id, recentItems.map { it.channel.id })
+                }
+            }
+            if (recentItems.size > 1) {
+                full("recents") {
+                    val rest = recentItems.drop(1)
+                    val ids = recentItems.map { it.channel.id }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(rest, key = { it.channel.id }) { item ->
+                            LogoTile(
+                                item.channel,
+                                modifier = Modifier.clip(RoundedCornerShape(16.dp)).focusRing(RoundedCornerShape(16.dp))
+                                    .clickable { actions.play(item.channel.id, ids) },
+                                size = 56.dp,
+                                corner = 16.dp,
                             )
                         }
                     }
@@ -148,11 +170,29 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
             }
         }
 
-        if (hero != null) full { Hero(hero, epg, now) { actions.play(hero.channel.id, visible.map { it.channel.id }) } }
+        if (onAir.isNotEmpty()) {
+            full("onair_t") { SectionTitle("Зараз в ефірі", "Програма", onGuide) }
+            full("onair") {
+                val state = rememberLazyListState()
+                val ids = onAir.map { it.channel.id }
+                LazyRow(
+                    state = state,
+                    flingBehavior = rememberSnapFlingBehavior(state),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(onAir, key = { it.channel.id }) { item ->
+                        val p = live[item.channel.id] ?: return@items
+                        OnAirCard(item, p, now, onClick = { actions.play(item.channel.id, ids) }, onLongClick = { actions.menu(item.channel) })
+                    }
+                }
+            }
+        }
+
+        if (visible.isNotEmpty()) full("all_t") { SectionTitle("Усі канали", "${visible.size}") }
 
         if (filters.isNotEmpty()) {
-            full {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            full("filters") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { FilterPill("Усі", filter == null) { filter = null } }
                     items(filters, key = { it.first }) { (title, _) ->
                         FilterPill(title, filter == title) { filter = if (filter == title) null else title }
@@ -162,12 +202,12 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
         }
 
         if (grid.isEmpty() && scan.running) {
-            full { EmptyState("Шукаємо робочі канали", "Вони з'являтимуться тут одразу після перевірки.") }
+            full("searching") { EmptyState("Шукаємо робочі канали", "Вони з'являтимуться тут одразу після перевірки.") }
         }
 
-        items(grid, key = { it.channel.id }) { item ->
-            GridCard(
-                item, epg, now,
+        items(grid, key = { it.channel.id }, contentType = { "channel" }) { item ->
+            ChannelCard(
+                item, live[item.channel.id], now,
                 onClick = { actions.play(item.channel.id, gridIds) },
                 onLongClick = { actions.menu(item.channel) },
                 modifier = Modifier.animateItem(),
@@ -176,27 +216,65 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
     }
 }
 
-private fun LazyGridScope.full(content: @Composable () -> Unit) {
-    item(span = { GridItemSpan(maxLineSpan) }) { content() }
+private fun LazyGridScope.full(key: String, content: @Composable () -> Unit) {
+    item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) { content() }
+}
+
+private val dateFormat = SimpleDateFormat("EEEE, d MMMM", Locale.forLanguageTag("uk"))
+
+private fun greeting(now: Long): String {
+    val h = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY)
+    return when (h) {
+        in 5..11 -> "Доброго ранку"
+        in 12..17 -> "Добрий день"
+        in 18..22 -> "Добрий вечір"
+        else -> "Доброї ночі"
+    }
 }
 
 @Composable
-private fun Header(onSearch: () -> Unit, onGuide: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        BrandMark()
-        Spacer(Modifier.width(12.dp))
-        Text("Ефір", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-        IconButton(
-            onClick = onGuide,
-            modifier = Modifier.size(48.dp).focusRing(CircleShape),
-            colors = IconButtonDefaults.iconButtonColors(containerColor = EfirColors.Card),
-        ) { Icon(Icons.Outlined.CalendarMonth, "Телепрограма", tint = EfirColors.Text) }
-        Spacer(Modifier.width(10.dp))
-        IconButton(
-            onClick = onSearch,
-            modifier = Modifier.size(48.dp).focusRing(CircleShape),
-            colors = IconButtonDefaults.iconButtonColors(containerColor = EfirColors.Card),
-        ) { Icon(Icons.Filled.Search, "Пошук", tint = EfirColors.Text) }
+private fun Header(now: Long, onSearch: () -> Unit, onGuide: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BrandMark(34)
+            Spacer(Modifier.width(10.dp))
+            Text("Ефір", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            RoundIcon(Icons.Outlined.CalendarMonth, "Телепрограма", onGuide)
+            Spacer(Modifier.width(8.dp))
+            RoundIcon(Icons.Filled.Search, "Пошук", onSearch)
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(greeting(now), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            dateFormat.format(Date(now)).replaceFirstChar { it.uppercase() },
+            style = MaterialTheme.typography.bodyMedium,
+            color = EfirColors.Muted,
+        )
+    }
+}
+
+@Composable
+private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(44.dp).focusRing(CircleShape),
+        colors = IconButtonDefaults.iconButtonColors(containerColor = EfirColors.Card),
+    ) { Icon(icon, label, tint = EfirColors.Text, modifier = Modifier.size(22.dp)) }
+}
+
+@Composable
+private fun SectionTitle(text: String, trailing: String? = null, onTrailing: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        if (trailing != null) {
+            Text(
+                trailing,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (onTrailing != null) EfirColors.Yellow else EfirColors.Muted,
+                modifier = if (onTrailing != null) Modifier.clip(CircleShape).clickable(onClick = onTrailing).padding(horizontal = 8.dp, vertical = 4.dp) else Modifier,
+            )
+        }
     }
 }
 
@@ -211,76 +289,118 @@ fun BrandMark(size: Int = 40) {
 
 @Composable
 private fun ScanBanner(scan: ScanState, count: Int) {
-    if (!scan.running) return
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(EfirColors.Card).padding(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Перевіряємо канали", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Text("${scan.checked} / ${scan.total}", style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(EfirColors.Card).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.material3.CircularProgressIndicator(
+            progress = { scan.progress },
+            modifier = Modifier.size(22.dp),
+            color = EfirColors.Yellow,
+            trackColor = EfirColors.Stroke,
+            strokeWidth = 3.dp,
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Перевіряємо канали", style = MaterialTheme.typography.titleSmall)
+            Text("${scan.checked} з ${scan.total} · працює $count", style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)
         }
-        Spacer(Modifier.height(10.dp))
-        ProgressLine(scan.progress)
-        Spacer(Modifier.height(8.dp))
-        Text("Працює: $count", style = MaterialTheme.typography.bodySmall, color = EfirColors.Online)
     }
 }
 
+private fun minutesLeft(p: Programme, now: Long): String {
+    val m = ((p.stop - now) / 60_000).toInt().coerceAtLeast(1)
+    return if (m >= 60) "ще ${m / 60} год ${m % 60} хв" else "ще $m хв"
+}
+
 @Composable
-private fun Hero(item: ChannelUi, epg: EpgState, now: Long, onPlay: () -> Unit) {
-    val (live, _) = nowAndNext(epg.programmes[item.channel.id], now)
-    Box(
+private fun ContinueCard(item: ChannelUi, live: Programme?, now: Long, onPlay: () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Row(
         Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(shape)
             .background(EfirColors.hero)
-            .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(28.dp))
-            .focusRing(RoundedCornerShape(28.dp))
+            .border(1.dp, Color(0x12FFFFFF), shape)
+            .focusRing(shape)
             .clickable(onClick = onPlay)
-            .padding(22.dp),
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LiveBadge()
-                qualityBadge(item.channel)?.let { Spacer(Modifier.width(10.dp)); HdBadge(text = it) }
-            }
-            Spacer(Modifier.height(36.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (live != null) "Зараз: ${live.title}" else "Наживо",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = EfirColors.Text.copy(alpha = 0.75f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        item.channel.name,
-                        style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (live != null) {
-                        Spacer(Modifier.height(10.dp))
-                        ProgressLine(live.progress(now), Modifier.padding(end = 12.dp))
-                    }
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    LogoTile(item.channel, size = 72.dp, corner = 20.dp)
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = onPlay,
-                        colors = ButtonDefaults.buttonColors(containerColor = EfirColors.Yellow, contentColor = EfirColors.OnYellow),
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                    ) {
-                        Icon(Icons.Filled.PlayArrow, null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Дивитися", fontFamily = Montserrat, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    }
-                }
+        LogoTile(item.channel, size = 64.dp, corner = 18.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("ПРОДОВЖИТИ ПЕРЕГЛЯД", style = MaterialTheme.typography.labelSmall, color = EfirColors.Yellow)
+            Spacer(Modifier.height(4.dp))
+            Text(item.channel.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                live?.title ?: categoryText(item.channel),
+                style = MaterialTheme.typography.bodySmall,
+                color = EfirColors.Text.copy(alpha = 0.7f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (live != null) {
+                Spacer(Modifier.height(8.dp))
+                ProgressLine(live.progress(now))
             }
         }
+        Spacer(Modifier.width(14.dp))
+        Box(Modifier.size(48.dp).clip(CircleShape).background(EfirColors.Yellow), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.PlayArrow, "Дивитися", tint = EfirColors.OnYellow, modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun OnAirCard(item: ChannelUi, p: Programme, now: Long, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    val tint = EfirColors.tint(item.channel.name)
+    Column(
+        Modifier
+            .width(272.dp)
+            .height(160.dp)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.32f), EfirColors.Card, EfirColors.Card)))
+            .border(1.dp, Color(0x10FFFFFF), shape)
+            .focusRing(shape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LogoTile(item.channel, size = 36.dp, corner = 10.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                item.channel.name,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = EfirColors.Text.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Box(Modifier.size(8.dp).clip(CircleShape).background(EfirColors.Live))
+        }
+        Spacer(Modifier.weight(1f))
+        Text(
+            p.title,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "${formatTime(p.start)} – ${formatTime(p.stop)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = EfirColors.Muted,
+                modifier = Modifier.weight(1f),
+            )
+            Text(minutesLeft(p, now), style = MaterialTheme.typography.bodySmall, color = EfirColors.Yellow, fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.height(8.dp))
+        ProgressLine(p.progress(now))
     }
 }
 
@@ -291,47 +411,51 @@ fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit) {
         Modifier
             .clip(CircleShape)
             .focusRing(CircleShape)
-            .then(
-                if (selected) Modifier.background(EfirColors.Yellow)
-                else Modifier.border(1.dp, EfirColors.Stroke, CircleShape)
-            )
+            .background(if (selected) EfirColors.Yellow else EfirColors.Card)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        color = if (selected) EfirColors.OnYellow else EfirColors.Text,
+            .padding(horizontal = 16.dp, vertical = 9.dp),
+        color = if (selected) EfirColors.OnYellow else EfirColors.Text.copy(alpha = 0.85f),
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
+        fontSize = 14.sp,
     )
+}
+
+/** Картка каналу для сіток (улюблені тощо). */
+@Composable
+fun GridCard(item: ChannelUi, epg: EpgState, now: Long, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
+    val (live, _) = nowAndNext(epg.programmes[item.channel.id], now)
+    ChannelCard(item, live, now, onClick, onLongClick, modifier)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun GridCard(item: ChannelUi, epg: EpgState, now: Long, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
-    val (live, _) = nowAndNext(epg.programmes[item.channel.id], now)
+fun ChannelCard(item: ChannelUi, live: Programme?, now: Long, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(20.dp)
+    val tint = EfirColors.tint(item.channel.name)
     Column(
         modifier
-            .clip(RoundedCornerShape(20.dp))
-            .focusRing(RoundedCornerShape(20.dp))
-            .background(EfirColors.Card)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.14f), EfirColors.Card), endY = 220f))
+            .focusRing(shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(10.dp),
+            .padding(12.dp),
     ) {
-        Box {
-            LogoTile(item.channel, modifier = Modifier.fillMaxWidth().aspectRatio(1f), size = null, corner = 14.dp)
-            if (item.isNew) NewBadge(Modifier.align(Alignment.TopStart).padding(6.dp))
+        Row(verticalAlignment = Alignment.Top) {
+            LogoTile(item.channel, size = 52.dp, corner = 14.dp)
+            Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.End) {
+                if (item.isNew) NewBadge()
+                else qualityBadge(item.channel)?.let { HdBadge(text = it) }
+            }
         }
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                item.channel.name,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            qualityBadge(item.channel)?.let { Spacer(Modifier.width(4.dp)); HdBadge(text = it) }
-        }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(12.dp))
+        Text(
+            item.channel.name,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(2.dp))
         Text(
             live?.title ?: categoryText(item.channel),
             style = MaterialTheme.typography.bodySmall,
@@ -339,8 +463,7 @@ fun GridCard(item: ChannelUi, epg: EpgState, now: Long, onClick: () -> Unit, onL
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(8.dp))
-        ProgressLine(live?.progress(now) ?: 0f)
+        Spacer(Modifier.height(10.dp))
+        if (live != null) ProgressLine(live.progress(now)) else Spacer(Modifier.height(3.dp))
     }
 }
-

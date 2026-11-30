@@ -16,24 +16,33 @@ import androidx.compose.ui.unit.sp
 import ua.efir.tv.R
 
 object EfirColors {
-    val Background = Color(0xFF0B0F19)
-    val Card = Color(0xFF151A26)
-    val CardHigh = Color(0xFF1D2333)
-    val Stroke = Color(0xFF262D3F)
-    val Tile = Color(0xFFF4F5F8)
-    val Blue = Color(0xFF2F6BFF)
-    val BlueDeep = Color(0xFF14306E)
-    val Yellow = Color(0xFFFFD43B)
-    val OnYellow = Color(0xFF1A1400)
-    val Live = Color(0xFFF0434F)
-    val Online = Color(0xFF3DD68C)
-    val Text = Color(0xFFF2F4F8)
-    val Muted = Color(0xFF8D96AB)
+    // Графітова гама: майже чорне тло, м'які поверхні, один теплий акцент.
+    val Background = Color(0xFF0A0B0F)
+    val Card = Color(0xFF15171D)
+    val CardHigh = Color(0xFF1D2028)
+    val Stroke = Color(0xFF242832)
+    val Tile = Color(0xFFF2F3F6)
+    val Blue = Color(0xFF3B7BFF)
+    val BlueDeep = Color(0xFF15306B)
+    val Yellow = Color(0xFFFFCD38)
+    val OnYellow = Color(0xFF1A1300)
+    val Live = Color(0xFFFF4757)
+    val Online = Color(0xFF34D399)
+    val Text = Color(0xFFF4F5F7)
+    val Muted = Color(0xFF8A90A0)
+    val Faint = Color(0xFF5B6070)
 
     val hero = Brush.linearGradient(
-        0f to Color(0xFF173A8C),
-        0.55f to Color(0xFF101A33),
-        1f to Color(0xFF3A3212),
+        0f to Color(0xFF1A2B55),
+        1f to Color(0xFF15171D),
+    )
+
+    /** Ледь помітний кольоровий відтінок картки з тону каналу. */
+    fun tint(name: String): Color = accents[(name.hashCode() and Int.MAX_VALUE) % accents.size]
+
+    private val accents = listOf(
+        Color(0xFF3B7BFF), Color(0xFFFF9F1C), Color(0xFF10B981),
+        Color(0xFFEC4899), Color(0xFF8B5CF6), Color(0xFF06B6D4),
     )
 
     fun forName(name: String): Brush {
@@ -79,9 +88,9 @@ private val typography = Typography().let { t ->
     val h = { s: TextStyle, w: FontWeight -> s.copy(fontFamily = Montserrat, fontWeight = w) }
     t.copy(
         headlineLarge = h(t.headlineLarge, FontWeight.ExtraBold),
-        headlineMedium = h(t.headlineMedium, FontWeight.ExtraBold).copy(fontSize = 30.sp),
+        headlineMedium = h(t.headlineMedium, FontWeight.ExtraBold).copy(fontSize = 28.sp, letterSpacing = (-0.5).sp),
         headlineSmall = h(t.headlineSmall, FontWeight.ExtraBold),
-        titleLarge = h(t.titleLarge, FontWeight.ExtraBold),
+        titleLarge = h(t.titleLarge, FontWeight.Bold).copy(fontSize = 20.sp),
         titleMedium = h(t.titleMedium, FontWeight.Bold),
         titleSmall = h(t.titleSmall, FontWeight.Bold),
         labelLarge = t.labelLarge.copy(fontWeight = FontWeight.SemiBold),

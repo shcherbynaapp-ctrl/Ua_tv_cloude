@@ -28,6 +28,12 @@ class EfirApp : Application(), ImageLoaderFactory {
             .crossfade(true)
             // Апаратні bitmap на деяких пристроях показуються як чорні квадрати з шумом.
             .allowHardware(false)
+            .memoryCache { coil.memory.MemoryCache.Builder(this).maxSizePercent(0.2).build() }
+            .diskCache {
+                coil.disk.DiskCache.Builder().directory(cacheDir.resolve("logos")).maxSizeBytes(80L * 1024 * 1024).build()
+            }
+            // Логотипи кешуємо незалежно від заголовків сервера, щоб вони були і без інтернету.
+            .respectCacheHeaders(false)
             .build()
 
     companion object {

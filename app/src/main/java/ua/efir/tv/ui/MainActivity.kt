@@ -150,7 +150,7 @@ private fun EfirRoot(firstLaunch: Boolean) {
             bottomBar = {
                 if (!wide) {
                     Box {
-                        NavigationBar(containerColor = EfirColors.Background, tonalElevation = 0.dp) {
+                        NavigationBar(containerColor = EfirColors.Card, tonalElevation = 0.dp) {
                             tabs.forEachIndexed { index, t ->
                                 NavigationBarItem(
                                     selected = tab == index && !guide,
@@ -162,12 +162,11 @@ private fun EfirRoot(firstLaunch: Boolean) {
                                         selectedTextColor = EfirColors.Yellow,
                                         unselectedIconColor = EfirColors.Muted,
                                         unselectedTextColor = EfirColors.Muted,
-                                        indicatorColor = Color.Transparent,
+                                        indicatorColor = EfirColors.Yellow.copy(alpha = 0.14f),
                                     ),
                                 )
                             }
                         }
-                        HorizontalDivider(color = EfirColors.Stroke)
                     }
                 }
             },

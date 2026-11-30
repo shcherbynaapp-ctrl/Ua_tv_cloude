@@ -307,11 +307,21 @@ class Repository(private val context: Context) {
             var lastError: String? = null
             for (url in settings.epgUrls) {
                 try {
-                    val file = File(context.cacheDir, "epg_" + url.hashCode().toUInt().toString(16))
+                    // Зберігаємо у filesDir (система не чистить), завантажуємо у тимчасовий файл
+                    // і підміняємо лише після успіху: без інтернету лишається попередня програма.
+                    val file = File(context.filesDir, "epg_" + url.hashCode().toUInt().toString(16))
                     if (force || !file.exists() || now - file.lastModified() > 6 * HOUR) {
-                        Http.open(url, connectTimeoutMs = 20_000, readTimeoutMs = 60_000).use { r ->
-                            if (r.code !in 200..299) throw java.io.IOException("HTTP ${r.code}")
-                            file.outputStream().use { out -> r.body.copyTo(out) }
+                        val tmp = File(file.path + ".part")
+                        try {
+                            Http.open(url, connectTimeoutMs = 20_000, readTimeoutMs = 60_000).use { r ->
+                                if (r.code !in 200..299) throw java.io.IOException("HTTP ${r.code}")
+                                tmp.outputStream().use { out -> r.body.copyTo(out) }
+                            }
+                            if (!tmp.renameTo(file)) { tmp.copyTo(file, overwrite = true); tmp.delete() }
+                        } catch (e: Exception) {
+                            tmp.delete()
+                            if (!file.exists()) throw e
+                            Log.w(TAG, "EPG offline, using cached copy", e)
                         }
                     }
                     val parsed = file.inputStream().use { EpgParser.parse(it, channels, from, to) }

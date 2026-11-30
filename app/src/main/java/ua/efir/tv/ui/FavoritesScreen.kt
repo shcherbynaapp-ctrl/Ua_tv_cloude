@@ -54,7 +54,7 @@ fun FavoritesScreen(actions: ChannelActions, modifier: Modifier = Modifier, open
     val ids = remember(items) { items.map { it.channel.id } }
 
     LazyVerticalGrid(
-        columns = if (editing) GridCells.Fixed(1) else GridCells.Adaptive(108.dp),
+        columns = if (editing) GridCells.Fixed(1) else GridCells.Adaptive(160.dp),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -220,65 +220,60 @@ fun ChannelRow(
     onLongClick: () -> Unit = onFavorite,
 ) {
     val (live, next) = nowAndNext(epg.programmes[item.channel.id], now)
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
             .focusRing(RoundedCornerShape(16.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            LogoTile(item.channel, size = 56.dp, corner = 16.dp)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+        LogoTile(item.channel, size = 52.dp, corner = 14.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    item.channel.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (item.isNew) { Spacer(Modifier.width(8.dp)); NewBadge() }
+                qualityBadge(item.channel)?.let { Spacer(Modifier.width(8.dp)); HdBadge(text = it) }
+            }
+            Spacer(Modifier.height(3.dp))
+            when {
+                item.status == StreamStatus.OFFLINE ->
+                    Text("Недоступний", style = MaterialTheme.typography.bodySmall, color = EfirColors.Live)
+                live != null -> {
                     Text(
-                        item.channel.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        live.title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = EfirColors.Text.copy(alpha = 0.8f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (item.isNew) { Spacer(Modifier.width(8.dp)); NewBadge() }
-                }
-                Spacer(Modifier.height(3.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        statusText(item),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (item.status == StreamStatus.OFFLINE) EfirColors.Live else EfirColors.Muted,
-                    )
-                    Text(" · ${categoryText(item.channel)}", style = MaterialTheme.typography.bodyMedium, color = EfirColors.Muted, maxLines = 1)
-                }
-            }
-            qualityBadge(item.channel)?.let { HdBadge(text = it) }
-            IconButton(onClick = onFavorite) {
-                Icon(
-                    if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription = "Улюблені",
-                    tint = if (isFavorite) EfirColors.Yellow else EfirColors.Muted,
-                )
-            }
-        }
-        if (live != null) {
-            Column(Modifier.padding(start = 72.dp, top = 10.dp, end = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("ЗАРАЗ", color = EfirColors.Yellow, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Spacer(Modifier.width(10.dp))
-                    Text(live.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Spacer(Modifier.height(8.dp))
-                ProgressLine(live.progress(now))
-                if (next != null) {
-                    Spacer(Modifier.height(8.dp))
-                    Row {
-                        Text(formatTime(next.start), color = EfirColors.Muted, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Spacer(Modifier.height(7.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProgressLine(live.progress(now), Modifier.weight(1f))
                         Spacer(Modifier.width(10.dp))
-                        Text(next.title, color = EfirColors.Muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            if (next != null) "далі ${formatTime(next.start)}" else "до ${formatTime(live.stop)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = EfirColors.Muted,
+                        )
                     }
                 }
+                else -> Text(categoryText(item.channel), style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)
             }
+        }
+        IconButton(onClick = onFavorite) {
+            Icon(
+                if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                contentDescription = "Улюблені",
+                tint = if (isFavorite) EfirColors.Yellow else EfirColors.Faint,
+            )
         }
     }
 }
-
