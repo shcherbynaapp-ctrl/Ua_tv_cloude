@@ -246,7 +246,7 @@ private fun PortraitPlayer(
         ) {
             VideoSurface(controller, ui)
             ErrorOverlay(controller, compact = true)
-            AnimatedVisibility(controls && controller.error == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
+            androidx.compose.animation.AnimatedVisibility(visible = controls && controller.error == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Color(0x55000000))) {
                     CircleIcon(Modifier.align(Alignment.TopStart).padding(10.dp), onClose) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад", tint = Color.White)
