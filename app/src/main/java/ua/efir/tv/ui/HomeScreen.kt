@@ -180,7 +180,9 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
                     flingBehavior = rememberSnapFlingBehavior(state),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(onAir, key = { it.channel.id }) { item ->
+                    // Без ключів: при оновленні списку карусель лишається на початку, а не зсувається.
+                    items(onAir.size) { i ->
+                        val item = onAir[i]
                         val p = live[item.channel.id] ?: return@items
                         OnAirCard(item, p, now, onClick = { actions.play(item.channel.id, ids) }, onLongClick = { actions.menu(item.channel) })
                     }

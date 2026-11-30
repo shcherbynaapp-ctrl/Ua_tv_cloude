@@ -194,8 +194,11 @@ class Repository(private val context: Context) {
                 ch.copy(name = local ?: ch.name, latinName = ch.name, regions = regions)
             }
             .also { list -> _newIds.value = prefs.updateFirstSeen(list.map { it.id }, System.currentTimeMillis()) }
-            .sortedWith(compareBy<Channel> { !it.isUkrainian }.thenComparator { a, b -> collator.compare(a.name, b.name) })
+            .sortedWith(compareBy<Channel> { !it.isUkrainian }.thenComparator { a, b -> collator.compare(sortKey(a.name), sortKey(b.name)) })
     }
+
+    /** Ключ сортування без початкових знаків («¡Viva» -> «Viva»). */
+    private fun sortKey(name: String) = name.trimStart { !it.isLetterOrDigit() }
 
     /** Перевіряє всі канали і зберігає результат. Список оновлюється під час перевірки. */
     fun rescan() {
