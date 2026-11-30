@@ -230,7 +230,7 @@ fun PlayerScreen(
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 LiveBadge()
-                                if (controller.videoSize.isNotEmpty()) { Spacer(Modifier.width(6.dp)); Chip(controller.videoSize) }
+                                if (controller.resolution.isNotEmpty()) { Spacer(Modifier.width(6.dp)); Chip(controller.resolution) }
                                 if (channel.streams.size > 1) {
                                     Spacer(Modifier.width(6.dp))
                                     Chip("Джерело ${controller.streamIndex + 1}/${channel.streams.size}")

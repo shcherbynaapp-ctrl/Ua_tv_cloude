@@ -39,7 +39,7 @@ class PlayerController(private val context: Context, val playlist: List<String>,
         private set
     var streamIndex by mutableIntStateOf(0)
         private set
-    var videoSize by mutableStateOf("")
+    var resolution by mutableStateOf("")
         private set
 
     val channelId: String get() = playlist.getOrElse(index) { playlist.first() }
@@ -75,7 +75,7 @@ class PlayerController(private val context: Context, val playlist: List<String>,
                 }
 
                 override fun onVideoSizeChanged(size: androidx.media3.common.VideoSize) {
-                    videoSize = if (size.height > 0) "${size.height}p" else ""
+                    this@PlayerController.resolution = if (size.height > 0) "${size.height}p" else ""
                 }
 
                 override fun onPlayerError(e: PlaybackException) = handleError(e)
