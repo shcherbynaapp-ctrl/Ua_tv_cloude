@@ -3,6 +3,7 @@ package ua.efir.tv.player
 import android.app.PictureInPictureParams
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -32,11 +33,21 @@ class PlayerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        hideSystemBars()
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        applySystemBars(resources.configuration)
         createController(intent)
         setContent {
             EfirTheme {
-                controllerState.value?.let { PlayerScreen(it, inPip.value, overlayVisible, onBack = { finish() }, onPip = ::enterPip) }
+                controllerState.value?.let {
+                    PlayerScreen(
+                        it, inPip.value, overlayVisible,
+                        onClose = { finish() },
+                        onPip = ::enterPip,
+                        onFullscreen = ::setFullscreen,
+                    )
+                }
             }
         }
     }
@@ -87,7 +98,26 @@ class PlayerActivity : ComponentActivity() {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         inPip.value = isInPictureInPictureMode
-        if (!isInPictureInPictureMode) hideSystemBars()
+        if (!isInPictureInPictureMode) applySystemBars(resources.configuration)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applySystemBars(newConfig)
+    }
+
+    private var forcedLandscape = false
+
+    /** Кнопка "на весь екран": повертаємо в альбомну орієнтацію, а потім знову даємо волю датчику. */
+    private fun setFullscreen(on: Boolean) {
+        requestedOrientation = if (on) {
+            forcedLandscape = true
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            val wasForced = forcedLandscape
+            forcedLandscape = false
+            if (wasForced) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
     }
 
     private fun pipParams(): PictureInPictureParams {
@@ -126,11 +156,15 @@ class PlayerActivity : ComponentActivity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    private fun hideSystemBars() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+    private fun applySystemBars(config: Configuration) {
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            isAppearanceLightStatusBars = false
+            if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                hide(WindowInsetsCompat.Type.systemBars())
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            } else {
+                show(WindowInsetsCompat.Type.systemBars())
+            }
         }
     }
 

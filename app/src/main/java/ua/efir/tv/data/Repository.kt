@@ -71,6 +71,7 @@ class Repository(private val context: Context) {
     private val _epg = MutableStateFlow(EpgState())
     val epg: StateFlow<EpgState> = _epg.asStateFlow()
 
+    @Volatile private var meta: Map<String, ChannelMeta> = emptyMap()
     private var scanJob: Job? = null
     private var epgJob: Job? = null
 
@@ -99,6 +100,7 @@ class Repository(private val context: Context) {
         }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private val cacheDir = File(context.filesDir, "playlists").apply { mkdirs() }
+    init { File(context.filesDir, "meta").mkdirs() }
 
     init {
         val (time, cached) = prefs.readScan()
@@ -141,18 +143,35 @@ class Repository(private val context: Context) {
                 }
                 return@launch
             }
-            setChannels(texts.flatMap { M3uParser.parse(it) })
+            val entries = texts.flatMap { M3uParser.parse(it) }
+            setChannels(entries)
             _load.value = LoadState.Ready
 
             rescan()
-            loadEpg()
+            loadEpg(force = forceNetwork)
+            // Українські назви і регіони з API iptv-org (кешуються на тиждень).
+            launch(Dispatchers.IO) {
+                val m = runCatching { Metadata.load(File(context.filesDir, "meta")) }.getOrDefault(emptyMap())
+                if (m.isNotEmpty()) {
+                    meta = m
+                    setChannels(entries)
+                }
+            }
         }
     }
 
     private fun setChannels(entries: List<M3uParser.Entry>) {
         val collator = Collator.getInstance(Locale.forLanguageTag("uk"))
+        val metaNow = meta
         _channels.value = M3uParser.toChannels(entries)
             .filter { ch -> ch.categories.none { it in Categories.hidden } }
+            .filter { ch -> metaNow[ch.id]?.nsfw != true }
+            .map { ch ->
+                val m = metaNow[ch.id]
+                val local = m?.localName?.takeIf { it.isNotBlank() }
+                val regions = if (ch.isUkrainian) (m?.regions.orEmpty() + Regions.guess(local ?: ch.name)) else emptySet()
+                ch.copy(name = local ?: ch.name, latinName = ch.name, regions = regions)
+            }
             .sortedWith(compareBy<Channel> { !it.isUkrainian }.thenComparator { a, b -> collator.compare(a.name, b.name) })
     }
 

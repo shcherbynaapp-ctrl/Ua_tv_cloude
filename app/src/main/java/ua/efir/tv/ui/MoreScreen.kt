@@ -9,14 +9,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -34,40 +36,76 @@ import ua.efir.tv.EfirApp
 import ua.efir.tv.data.Sources
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
+fun MoreScreen(modifier: Modifier = Modifier) {
     val repo = EfirApp.repo
     val settings by repo.prefs.settings.collectAsStateWithLifecycle()
     val scan by repo.scan.collectAsStateWithLifecycle()
-    var epgText by remember(settings.epgUrls) { mutableStateOf(settings.epgUrls.joinToString("\n")) }
+    val epg by repo.epg.collectAsStateWithLifecycle()
     var sourcesChanged by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        Text("Налаштування", Modifier.padding(20.dp), style = MaterialTheme.typography.headlineMedium)
+        Row(Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            BrandMark(36)
+            Spacer(Modifier.width(12.dp))
+            Text("Більше", style = MaterialTheme.typography.headlineMedium)
+        }
 
         Group("Канали") {
-            SwitchRow("Показувати лише робочі", "Канали, що не відповідають, буде приховано", settings.onlyWorking) { v ->
+            SwitchRow("Лише робочі канали", "Канали, що не відповідають, приховуються", settings.onlyWorking) { v ->
                 repo.prefs.updateSettings { it.copy(onlyWorking = v) }
             }
-            SwitchRow("Приховати гео-обмежені", "Канали, що можуть не працювати в Україні", settings.hideGeoBlocked) { v ->
+            Divider()
+            SwitchRow("Приховати гео-обмежені", "Можуть не працювати в Україні", settings.hideGeoBlocked) { v ->
                 repo.prefs.updateSettings { it.copy(hideGeoBlocked = v) }
             }
+            Divider()
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Перевірити канали зараз")
+                    Text("Перевірка каналів")
                     Text(
-                        if (scan.running) "Перевірено ${scan.checked} з ${scan.total}"
-                        else if (scan.lastScan > 0) "Остання перевірка о ${formatTime(scan.lastScan)}, працює ${scan.online}"
-                        else "Ще не перевірялися",
+                        when {
+                            scan.running -> "Перевірено ${scan.checked} з ${scan.total}"
+                            scan.lastScan > 0 -> "Остання о ${formatTime(scan.lastScan)}, працює ${scan.online}"
+                            else -> "Ще не перевірялися"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = EfirColors.Muted,
                     )
                 }
-                Button(onClick = { repo.rescan() }, enabled = !scan.running) { Text("Перевірити") }
+                Button(
+                    onClick = { repo.rescan() },
+                    enabled = !scan.running,
+                    colors = ButtonDefaults.buttonColors(containerColor = EfirColors.Yellow, contentColor = EfirColors.OnYellow),
+                ) { Text("Перевірити") }
             }
         }
 
-        Group("Джерела каналів") {
-            for (src in Sources.all) {
+        Group("Телепрограма") {
+            SwitchRow("Показувати програму", "Розклад передач, де він є", settings.epgEnabled) { v ->
+                repo.prefs.updateSettings { it.copy(epgEnabled = v) }
+                if (v) repo.loadEpg(force = true)
+            }
+            Divider()
+            Row(Modifier.fillMaxWidth().clickable { repo.loadEpg(force = true) }.padding(16.dp)) {
+                Column {
+                    Text("Оновити програму")
+                    Text(
+                        when {
+                            epg.loading -> "Завантаження…"
+                            epg.programmes.isNotEmpty() -> "Є розклад для ${epg.programmes.size} каналів"
+                            epg.error != null -> epg.error!!
+                            else -> "Розклад ще не завантажено"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = EfirColors.Muted,
+                    )
+                }
+            }
+        }
+
+        Group("Інші країни") {
+            for ((i, src) in Sources.all.withIndex()) {
+                if (i > 0) Divider()
                 val checked = src.id in settings.sourceIds
                 Row(
                     Modifier.fillMaxWidth().clickable {
@@ -79,7 +117,12 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     }.padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(12.dp))
+                    Checkbox(
+                        checked = checked,
+                        onCheckedChange = null,
+                        modifier = Modifier.padding(12.dp),
+                        colors = CheckboxDefaults.colors(checkedColor = EfirColors.Yellow, checkmarkColor = EfirColors.OnYellow),
+                    )
                     Text(src.title)
                 }
             }
@@ -87,30 +130,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 Button(
                     onClick = { sourcesChanged = false; repo.start(forceNetwork = true) },
                     modifier = Modifier.padding(16.dp),
-                ) { Text("Застосувати і перевірити") }
+                    colors = ButtonDefaults.buttonColors(containerColor = EfirColors.Yellow, contentColor = EfirColors.OnYellow),
+                ) { Text("Застосувати") }
             }
-        }
-
-        Group("Телепрограма") {
-            SwitchRow("Показувати телепрограму", "Розклад передач там, де він є", settings.epgEnabled) { v ->
-                repo.prefs.updateSettings { it.copy(epgEnabled = v) }
-                if (v) repo.loadEpg(force = true)
-            }
-            OutlinedTextField(
-                value = epgText,
-                onValueChange = { epgText = it },
-                label = { Text("Адреси XMLTV (по одній у рядку)") },
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                minLines = 2,
-            )
-            OutlinedButton(
-                onClick = {
-                    val urls = epgText.lines().map { it.trim() }.filter { it.startsWith("http") }
-                    repo.prefs.updateSettings { it.copy(epgUrls = urls) }
-                    repo.loadEpg(force = true)
-                },
-                modifier = Modifier.padding(start = 16.dp, bottom = 16.dp),
-            ) { Text("Зберегти й оновити") }
         }
 
         Group("Інше") {
@@ -130,20 +152,20 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun Divider() = HorizontalDivider(color = EfirColors.Stroke, modifier = Modifier.padding(start = 16.dp))
+
+@Composable
 private fun Group(title: String, content: @Composable () -> Unit) {
-    Text(title, Modifier.padding(start = 20.dp, top = 12.dp, bottom = 8.dp), style = MaterialTheme.typography.titleMedium, color = EfirColors.Yellow)
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(EfirColors.Surface),
-    ) { content() }
-    Spacer(Modifier.height(8.dp))
+    SectionLabel(title, Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp))
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(EfirColors.Card)) {
+        content()
+    }
+    Spacer(Modifier.height(4.dp))
 }
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)
@@ -151,7 +173,7 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
         Switch(
             checked = checked,
             onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = EfirColors.Blue, checkedThumbColor = EfirColors.Yellow),
+            colors = SwitchDefaults.colors(checkedTrackColor = EfirColors.Yellow, checkedThumbColor = EfirColors.OnYellow),
         )
     }
 }

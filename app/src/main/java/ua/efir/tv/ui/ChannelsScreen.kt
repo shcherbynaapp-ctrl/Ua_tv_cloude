@@ -1,8 +1,11 @@
 package ua.efir.tv.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,24 +16,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,183 +40,232 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ua.efir.tv.EfirApp
-import ua.efir.tv.data.Categories
 import ua.efir.tv.data.ChannelUi
 import ua.efir.tv.data.EpgState
 import ua.efir.tv.data.M3uParser
+import ua.efir.tv.data.StreamStatus
+
+private enum class Segment(val title: String, val header: String) {
+    NATIONAL("Ефірні", "Загальнонаціональні"),
+    PUBLIC("Суспільне", "Суспільне мовлення"),
+    OTHER("Інші", "Регіональні та інші"),
+}
+
+private fun segmentOf(item: ChannelUi): Segment = when {
+    item.channel.isPublic -> Segment.PUBLIC
+    item.channel.isUkrainian && !item.channel.isRegional -> Segment.NATIONAL
+    else -> Segment.OTHER
+}
 
 @Composable
-fun ChannelsScreen(actions: ChannelActions, modifier: Modifier = Modifier, initialCategory: String? = null) {
+fun ChannelsScreen(
+    actions: ChannelActions,
+    modifier: Modifier = Modifier,
+    focusSearch: Boolean = false,
+    onSearchFocused: () -> Unit = {},
+) {
     val repo = EfirApp.repo
     val visible by repo.visible.collectAsStateWithLifecycle()
     val epg by repo.epg.collectAsStateWithLifecycle()
     val favorites by repo.prefs.favorites.collectAsStateWithLifecycle()
     val scan by repo.scan.collectAsStateWithLifecycle()
     val now = rememberNow()
+    val toggleFavorite = rememberFavoriteToggle()
 
     var query by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable(initialCategory) { mutableStateOf(initialCategory) }
-
-    val categories = remember(visible) {
-        val counts = visible.flatMap { it.channel.categories }.groupingBy { it }.eachCount()
-        val order = Categories.homeOrder
-        counts.keys.sortedBy { order.indexOf(it).let { i -> if (i < 0) order.size else i } }
+    var segmentIndex by rememberSaveable { mutableIntStateOf(0) }
+    val segment = Segment.entries[segmentIndex]
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(focusSearch) {
+        if (focusSearch) {
+            runCatching { focus.requestFocus() }
+            onSearchFocused()
+        }
     }
-    val filtered = remember(visible, query, category) {
-        val q = M3uParser.normalizeName(query)
-        visible.filter { item ->
-            (category == null || category in item.channel.categories) &&
-                (q.isEmpty() || M3uParser.normalizeName(item.channel.name).contains(q) ||
-                    item.channel.name.contains(query.trim(), ignoreCase = true))
+
+    val filtered = remember(visible, query, segment) {
+        val q = query.trim()
+        if (q.isNotEmpty()) {
+            val nq = M3uParser.normalizeName(q)
+            visible.filter {
+                it.channel.name.contains(q, true) || it.channel.latinName.contains(q, true) ||
+                    (nq.isNotEmpty() && M3uParser.normalizeName(it.channel.name).contains(nq))
+            }
+        } else {
+            visible.filter { segmentOf(it) == segment }
         }
     }
     val ids = remember(filtered) { filtered.map { it.channel.id } }
 
-    Column(modifier.fillMaxSize()) {
-        Text(
-            "Канали",
-            Modifier.padding(start = 20.dp, top = 16.dp, end = 20.dp),
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-            placeholder = { Text("Пошук каналу") },
-            leadingIcon = { Icon(Icons.Filled.Search, null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, "Очистити") }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = EfirColors.Surface,
-                focusedContainerColor = EfirColors.Surface,
-                unfocusedBorderColor = EfirColors.Surface,
-                focusedBorderColor = EfirColors.Blue,
-            ),
-        )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Text("Канали", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 20.dp, top = 16.dp, end = 20.dp))
+        }
+        item {
+            SearchField(query, { query = it }, Modifier.padding(horizontal = 16.dp, vertical = 14.dp).focusRequester(focus))
+        }
+        if (query.isBlank()) {
             item {
-                CategoryChip("Усі", category == null) { category = null }
+                SegmentedControl(Segment.entries.map { it.title }, segmentIndex, { segmentIndex = it }, Modifier.padding(horizontal = 16.dp))
             }
-            items(categories) { c ->
-                CategoryChip(Categories.title(c), category == c) { category = if (category == c) null else c }
-            }
+        }
+        item {
+            SectionLabel(
+                if (query.isBlank()) segment.header else "Результати пошуку",
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 6.dp),
+                trailing = "${filtered.size} ${plural(filtered.size, "канал", "канали", "каналів")}",
+            )
         }
         if (scan.running) {
-            Text(
-                "Перевірка: ${scan.checked}/${scan.total}, список оновлюється",
-                Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = EfirColors.Muted,
-            )
+            item {
+                Text(
+                    "Перевіряємо канали: ${scan.checked} з ${scan.total}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = EfirColors.Muted,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                )
+            }
         }
         if (filtered.isEmpty()) {
-            EmptyState(
-                if (query.isNotEmpty()) "Нічого не знайдено" else "Поки немає каналів",
-                if (scan.running) "Зачекайте, перевіряємо потоки." else "Спробуйте змінити фільтр або пошук.",
-            )
-        } else {
-            LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
-                items(filtered, key = { it.channel.id }) { item ->
-                    ChannelListItem(
-                        item, epg, now,
-                        isFavorite = item.channel.id in favorites,
-                        onClick = { actions.play(item.channel.id, ids) },
-                        onLongClick = { actions.details(item.channel.id) },
-                        onFavorite = { actions.toggleFavorite(item.channel.id) },
-                    )
-                }
+            item {
+                EmptyState(
+                    if (query.isNotBlank()) "Нічого не знайдено" else "Тут поки немає каналів",
+                    if (scan.running) "Зачекайте, перевіряємо потоки." else "Спробуйте інший розділ або пошук.",
+                )
             }
+        }
+        items(filtered, key = { it.channel.id }) { item ->
+            ChannelRow(
+                item, epg, now,
+                isFavorite = item.channel.id in favorites,
+                onClick = { actions.play(item.channel.id, ids) },
+                onFavorite = { toggleFavorite(item.channel) },
+            )
+            HorizontalDivider(color = EfirColors.Stroke.copy(alpha = 0.6f), modifier = Modifier.padding(start = 20.dp))
         }
     }
 }
 
 @Composable
-private fun CategoryChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(text) },
-        shape = RoundedCornerShape(12.dp),
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = EfirColors.Surface,
-            selectedContainerColor = EfirColors.Yellow,
-            selectedLabelColor = androidx.compose.ui.graphics.Color(0xFF1A1400),
-        ),
-        border = null,
-    )
+fun SearchField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(EfirColors.Card).padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.Search, null, tint = EfirColors.Muted)
+        Spacer(Modifier.width(12.dp))
+        Box(Modifier.weight(1f).padding(vertical = 14.dp)) {
+            if (value.isEmpty()) Text("Пошук: Інтер, 24 канал…", color = EfirColors.Muted, fontSize = 16.sp)
+            BasicTextField(
+                value = value,
+                onValueChange = onChange,
+                singleLine = true,
+                textStyle = TextStyle(color = EfirColors.Text, fontSize = 16.sp),
+                cursorBrush = SolidColor(EfirColors.Yellow),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (value.isNotEmpty()) {
+            IconButton(onClick = { onChange("") }) { Icon(Icons.Filled.Clear, "Очистити", tint = EfirColors.Muted) }
+        }
+    }
+}
+
+@Composable
+fun SegmentedControl(titles: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(EfirColors.Card).padding(5.dp)) {
+        titles.forEachIndexed { i, t ->
+            val on = i == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (on) EfirColors.Yellow else EfirColors.Card)
+                    .clickable { onSelect(i) }
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(t, color = if (on) EfirColors.OnYellow else EfirColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ChannelListItem(
+fun ChannelRow(
     item: ChannelUi,
     epg: EpgState,
     now: Long,
     isFavorite: Boolean,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
     onFavorite: () -> Unit,
 ) {
-    val programmes = epg.programmes[item.channel.id].orEmpty()
-    val live = programmes.firstOrNull { it.isLive(now) }
-    val next = programmes.firstOrNull { it.start >= now }
-    Row(
+    val (live, next) = nowAndNext(epg.programmes[item.channel.id], now)
+    Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .combinedClickable(onClick = onClick, onLongClick = onFavorite)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
-        ChannelLogo(item.channel)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StatusDot(item.status)
-                Spacer(Modifier.width(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LogoTile(item.channel, size = 56.dp, corner = 16.dp)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
                 Text(
                     item.channel.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
                 )
-                item.channel.streams.getOrNull(item.preferredStream)?.quality?.let {
-                    Spacer(Modifier.width(6.dp))
-                    Chip(it)
+                Spacer(Modifier.height(3.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        statusText(item),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (item.status == StreamStatus.OFFLINE) EfirColors.Live else EfirColors.Muted,
+                    )
+                    Text(" · ${categoryText(item.channel)}", style = MaterialTheme.typography.bodyMedium, color = EfirColors.Muted, maxLines = 1)
                 }
             }
-            Spacer(Modifier.height(4.dp))
-            if (live != null) {
-                NowPlaying(live, now, next = next)
-            } else {
-                Text(
-                    item.channel.categories.joinToString(" · ") { Categories.title(it) },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = EfirColors.Muted,
-                    maxLines = 1,
+            qualityBadge(item.channel)?.let { HdBadge(text = it) }
+            IconButton(onClick = onFavorite) {
+                Icon(
+                    if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = "Улюблені",
+                    tint = if (isFavorite) EfirColors.Yellow else EfirColors.Muted,
                 )
             }
         }
-        IconButton(onClick = onFavorite) {
-            Icon(
-                if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                contentDescription = "Улюблені",
-                tint = if (isFavorite) EfirColors.Yellow else EfirColors.Muted,
-            )
+        if (live != null) {
+            Column(Modifier.padding(start = 72.dp, top = 10.dp, end = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("ЗАРАЗ", color = EfirColors.Yellow, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(live.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.height(8.dp))
+                ProgressLine(live.progress(now))
+                if (next != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Row {
+                        Text(formatTime(next.start), color = EfirColors.Muted, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(next.title, color = EfirColors.Muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
         }
     }
 }
+

@@ -20,6 +20,8 @@ class EfirApp : Application(), ImageLoaderFactory {
         ImageLoader.Builder(this)
             .components { add(SvgDecoder.Factory()) }
             .crossfade(true)
+            // Апаратні bitmap на деяких пристроях показуються як чорні квадрати з шумом.
+            .allowHardware(false)
             .build()
 
     companion object {

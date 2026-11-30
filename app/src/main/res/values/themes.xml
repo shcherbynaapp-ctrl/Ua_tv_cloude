@@ -6,7 +6,7 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <style name="Theme.Efir.Player" parent="android:Theme.Material.NoActionBar.Fullscreen">
+    <style name="Theme.Efir.Player" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
     </style>
 </resources>

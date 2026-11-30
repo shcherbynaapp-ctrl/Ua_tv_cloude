@@ -13,11 +13,13 @@ data class Settings(
     val hideGeoBlocked: Boolean = false,
     val epgUrls: List<String> = DEFAULT_EPG,
     val epgEnabled: Boolean = true,
+    val myRegion: String? = null,
 ) {
     companion object {
         /** Публічні джерела телепрограми у форматі XMLTV. Можна змінити в налаштуваннях. */
         val DEFAULT_EPG = listOf(
-            "https://epgshare01.online/epgshare01/epg_ripper_UA1.xml.gz",
+            // Збирається щодня GitHub Actions у публічному репозиторії tvtime.
+            "https://raw.githubusercontent.com/shcherbynaapp-ctrl/tvtime/main/guide.xml.gz",
         )
     }
 }
@@ -72,6 +74,7 @@ class Prefs(context: Context) {
             .putBoolean(KEY_HIDE_GEO, s.hideGeoBlocked)
             .putString(KEY_EPG_URLS, JSONArray(s.epgUrls).toString())
             .putBoolean(KEY_EPG_ENABLED, s.epgEnabled)
+            .putString(KEY_REGION, s.myRegion)
             .apply()
     }
 
@@ -102,6 +105,7 @@ class Prefs(context: Context) {
             hideGeoBlocked = sp.getBoolean(KEY_HIDE_GEO, d.hideGeoBlocked),
             epgUrls = sp.getString(KEY_EPG_URLS, null)?.let { parseArray(it) } ?: d.epgUrls,
             epgEnabled = sp.getBoolean(KEY_EPG_ENABLED, d.epgEnabled),
+            myRegion = sp.getString(KEY_REGION, null),
         )
     }
 
@@ -124,7 +128,8 @@ class Prefs(context: Context) {
         const val KEY_SOURCES = "sources"
         const val KEY_ONLY_WORKING = "only_working"
         const val KEY_HIDE_GEO = "hide_geo"
-        const val KEY_EPG_URLS = "epg_urls"
+        const val KEY_EPG_URLS = "epg_urls_v2"
+        const val KEY_REGION = "my_region"
         const val KEY_EPG_ENABLED = "epg_enabled"
         const val KEY_SCAN = "scan"
     }

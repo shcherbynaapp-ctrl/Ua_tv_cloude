@@ -1,9 +1,11 @@
 package ua.efir.tv.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,14 +28,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import kotlinx.coroutines.delay
+import ua.efir.tv.EfirApp
+import ua.efir.tv.data.Categories
 import ua.efir.tv.data.Channel
+import ua.efir.tv.data.ChannelUi
 import ua.efir.tv.data.Programme
 import ua.efir.tv.data.StreamStatus
 import java.text.SimpleDateFormat
@@ -44,7 +49,6 @@ import java.util.Locale
 private val timeFormat = SimpleDateFormat("HH:mm", Locale.forLanguageTag("uk"))
 fun formatTime(ms: Long): String = timeFormat.format(Date(ms))
 
-/** Поточний час, що оновлюється раз на 30 секунд, для прогресу передач. */
 @Composable
 fun rememberNow(): Long {
     val now by produceState(System.currentTimeMillis()) {
@@ -56,138 +60,106 @@ fun rememberNow(): Long {
     return now
 }
 
+/** Логотип каналу на світлій плитці, щоб темні логотипи було видно. */
 @Composable
-fun ChannelLogo(channel: Channel, modifier: Modifier = Modifier, size: Dp = 52.dp, corner: Dp = 14.dp) {
+fun LogoTile(channel: Channel, modifier: Modifier = Modifier, size: Dp? = 56.dp, corner: Dp = 16.dp) {
     val shape = RoundedCornerShape(corner)
-    Box(
-        modifier
-            .size(size)
-            .clip(shape)
-            .background(Color(0xFF1E2740))
-            .border(1.dp, Color(0x14FFFFFF), shape),
-        contentAlignment = Alignment.Center,
-    ) {
+    val base = if (size != null) modifier.size(size) else modifier
+    BoxWithConstraints(base.clip(shape).background(EfirColors.Tile), contentAlignment = Alignment.Center) {
+        val pad = maxWidth * 0.12f
         if (channel.logo != null) {
             SubcomposeAsyncImage(
                 model = channel.logo,
                 contentDescription = channel.name,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(size / 9),
-                loading = { Initials(channel, size) },
-                error = { Initials(channel, size) },
+                modifier = Modifier.fillMaxSize().padding(pad),
+                loading = { Initials(channel) },
+                error = { Initials(channel) },
             )
         } else {
-            Initials(channel, size)
+            Initials(channel)
         }
     }
 }
 
 @Composable
-private fun Initials(channel: Channel, size: Dp) {
-    Box(
-        Modifier.fillMaxSize().background(EfirColors.forName(channel.name)),
-        contentAlignment = Alignment.Center,
-    ) {
-        val letters = channel.name.split(' ', '-').filter { it.isNotEmpty() }.take(2)
+private fun Initials(channel: Channel) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(EfirColors.forName(channel.name)), contentAlignment = Alignment.Center) {
+        val letters = channel.name.split(' ', '-', '+').filter { it.isNotEmpty() }.take(2)
             .joinToString("") { it.take(1) }.uppercase()
-        Text(letters, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value / 3).sp)
+        Text(
+            letters,
+            color = Color.White,
+            fontFamily = Montserrat,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (maxWidth.value / 3.2f).sp,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 @Composable
-fun StatusDot(status: StreamStatus, modifier: Modifier = Modifier) {
-    val color = when (status) {
-        StreamStatus.ONLINE -> EfirColors.Online
-        StreamStatus.OFFLINE -> EfirColors.Live
-        StreamStatus.CHECKING -> EfirColors.Yellow
-        StreamStatus.UNKNOWN -> EfirColors.Muted
-    }
-    Box(modifier.size(8.dp).clip(CircleShape).background(color))
+fun HdBadge(modifier: Modifier = Modifier, text: String = "HD") {
+    Text(
+        text,
+        modifier
+            .border(1.dp, EfirColors.Yellow.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
+            .background(EfirColors.Yellow.copy(alpha = 0.08f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+        color = EfirColors.Yellow,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+fun qualityBadge(channel: Channel): String? = when {
+    channel.bestQuality >= 2160 -> "4K"
+    channel.bestQuality >= 720 -> "HD"
+    else -> null
 }
 
 @Composable
 fun LiveBadge(modifier: Modifier = Modifier) {
     Row(
-        modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(EfirColors.Live)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+        modifier.clip(RoundedCornerShape(10.dp)).background(EfirColors.Live).padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(5.dp).clip(CircleShape).background(Color.White))
-        Spacer(Modifier.width(4.dp))
-        Text("НАЖИВО", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(6.dp).clip(CircleShape).background(Color.White))
+        Spacer(Modifier.width(6.dp))
+        Text("НАЖИВО", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
-fun Chip(text: String, modifier: Modifier = Modifier, color: Color = Color(0x22FFFFFF)) {
-    Text(
-        text,
-        modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(color)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-        style = MaterialTheme.typography.labelSmall,
-        color = Color.White,
-    )
+fun ProgressLine(progress: Float, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Color(0x22FFFFFF))) {
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(3.dp).clip(CircleShape).background(EfirColors.Yellow))
+    }
 }
 
-/** Рядок "зараз в ефірі" з прогресом. */
 @Composable
-fun NowPlaying(programme: Programme?, now: Long, modifier: Modifier = Modifier, next: Programme? = null) {
-    if (programme == null) return
-    Column(modifier) {
+fun SectionLabel(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "${formatTime(programme.start)}  ${programme.title}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            text.uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp, letterSpacing = 1.sp),
+            color = EfirColors.Muted,
+            modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.height(4.dp))
-        LinearProgressIndicator(
-            progress = { programme.progress(now) },
-            modifier = Modifier.fillMaxWidth().height(3.dp).clip(CircleShape),
-            color = EfirColors.Yellow,
-            trackColor = Color(0x22FFFFFF),
-            drawStopIndicator = {},
-        )
-        if (next != null) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "Далі ${formatTime(next.start)}  ${next.title}",
-                style = MaterialTheme.typography.labelSmall,
-                color = EfirColors.Muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
-    Row(
-        modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
-        trailing?.invoke()
+        if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)
     }
 }
 
 @Composable
 fun EmptyState(title: String, subtitle: String, modifier: Modifier = Modifier, action: @Composable (() -> Unit)? = null) {
     Column(
-        modifier.fillMaxSize().padding(32.dp),
+        modifier.fillMaxWidth().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = EfirColors.Muted)
+        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = EfirColors.Muted, textAlign = TextAlign.Center)
         if (action != null) {
             Spacer(Modifier.height(16.dp))
             action()
@@ -196,20 +168,49 @@ fun EmptyState(title: String, subtitle: String, modifier: Modifier = Modifier, a
 }
 
 @Composable
-fun LoadingState(text: String) {
-    Column(
-        Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+fun LoadingState(text: String, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         CircularProgressIndicator(color = EfirColors.Yellow)
         Spacer(Modifier.height(16.dp))
         Text(text, color = EfirColors.Muted)
     }
 }
 
-fun labelUk(label: String): String = when (label) {
-    "Geo-blocked" -> "Гео-обмеження"
-    "Not 24/7" -> "Не цілодобово"
-    else -> label
+fun statusText(item: ChannelUi): String = when (item.status) {
+    StreamStatus.ONLINE -> "Онлайн"
+    StreamStatus.CHECKING -> "Перевіряється"
+    StreamStatus.OFFLINE -> "Недоступний"
+    StreamStatus.UNKNOWN -> "Онлайн"
+}
+
+fun categoryText(channel: Channel): String =
+    channel.categories.firstOrNull { it != "undefined" }?.let { Categories.title(it) } ?: "Загальний"
+
+fun nowAndNext(list: List<Programme>?, now: Long): Pair<Programme?, Programme?> {
+    if (list.isNullOrEmpty()) return null to null
+    val live = list.firstOrNull { it.isLive(now) }
+    val next = list.firstOrNull { it.start >= (live?.stop ?: now) }
+    return live to next
+}
+
+/** Довге натискання: додати або прибрати з улюблених. */
+@Composable
+fun rememberFavoriteToggle(): (Channel) -> Unit {
+    val context = LocalContext.current
+    return { ch ->
+        val prefs = EfirApp.repo.prefs
+        val was = ch.id in prefs.favorites.value
+        prefs.toggleFavorite(ch.id)
+        Toast.makeText(context, if (was) "Прибрано з улюблених" else "Додано в улюблені", Toast.LENGTH_SHORT).show()
+    }
+}
+
+fun plural(n: Int, one: String, few: String, many: String): String {
+    val m10 = n % 10
+    val m100 = n % 100
+    return when {
+        m10 == 1 && m100 != 11 -> one
+        m10 in 2..4 && m100 !in 12..14 -> few
+        else -> many
+    }
 }

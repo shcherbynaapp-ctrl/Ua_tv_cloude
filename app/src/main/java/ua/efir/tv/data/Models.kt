@@ -19,9 +19,18 @@ data class Channel(
     val streams: List<Stream>,
     /** Код країни з tvg-id (наприклад "ua"), якщо є. */
     val country: String?,
+    /** Назва з плейлиста (зазвичай латиницею). */
+    val latinName: String = name,
+    /** Області мовлення ("UA-56"). Порожньо для загальнонаціональних. */
+    val regions: Set<String> = emptySet(),
 ) {
     val isUkrainian: Boolean get() = country == "ua"
     val geoBlocked: Boolean get() = streams.all { "Geo-blocked" in it.labels }
+    val isPublic: Boolean
+        get() = id.contains("suspilne") || name.contains("Суспільне", ignoreCase = true) ||
+            latinName.contains("Suspilne", ignoreCase = true)
+    val isRegional: Boolean get() = regions.isNotEmpty() && !id.startsWith("suspilnenews")
+    val bestQuality: Int get() = streams.maxOfOrNull { it.quality?.dropLast(1)?.toIntOrNull() ?: 0 } ?: 0
 }
 
 enum class StreamStatus { UNKNOWN, CHECKING, ONLINE, OFFLINE }

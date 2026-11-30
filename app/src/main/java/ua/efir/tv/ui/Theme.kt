@@ -6,65 +6,86 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import ua.efir.tv.R
 
 object EfirColors {
-    val Background = Color(0xFF0A0E1A)
-    val Surface = Color(0xFF131A2B)
-    val SurfaceHigh = Color(0xFF1B2438)
-    val Blue = Color(0xFF3D7BFF)
-    val BlueDeep = Color(0xFF0B2A8F)
+    val Background = Color(0xFF0B0F19)
+    val Card = Color(0xFF151A26)
+    val CardHigh = Color(0xFF1D2333)
+    val Stroke = Color(0xFF262D3F)
+    val Tile = Color(0xFFF4F5F8)
+    val Blue = Color(0xFF2F6BFF)
+    val BlueDeep = Color(0xFF14306E)
     val Yellow = Color(0xFFFFD43B)
-    val Live = Color(0xFFFF4D5E)
-    val Online = Color(0xFF34D399)
-    val Muted = Color(0xFF8B96B0)
+    val OnYellow = Color(0xFF1A1400)
+    val Live = Color(0xFFF0434F)
+    val Online = Color(0xFF3DD68C)
+    val Text = Color(0xFFF2F4F8)
+    val Muted = Color(0xFF8D96AB)
 
-    val heroGradient = Brush.linearGradient(listOf(Color(0xFF1F5BFF), Color(0xFF6A3DFF), Color(0xFF0B2A8F)))
-    val scrim = Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000)))
+    val hero = Brush.linearGradient(
+        0f to Color(0xFF173A8C),
+        0.55f to Color(0xFF101A33),
+        1f to Color(0xFF3A3212),
+    )
 
-    /** Стабільний колір-заглушка для каналу без логотипа. */
     fun forName(name: String): Brush {
         val palettes = listOf(
-            listOf(Color(0xFF1F5BFF), Color(0xFF0B2A8F)),
+            listOf(Color(0xFF2F6BFF), Color(0xFF14306E)),
             listOf(Color(0xFFFFB020), Color(0xFFE0611B)),
             listOf(Color(0xFF10B981), Color(0xFF047857)),
             listOf(Color(0xFFEC4899), Color(0xFF9D174D)),
             listOf(Color(0xFF8B5CF6), Color(0xFF4C1D95)),
             listOf(Color(0xFF06B6D4), Color(0xFF0E7490)),
         )
-        val p = palettes[(name.hashCode() and Int.MAX_VALUE) % palettes.size]
-        return Brush.linearGradient(p)
+        return Brush.linearGradient(palettes[(name.hashCode() and Int.MAX_VALUE) % palettes.size])
     }
 }
 
+@OptIn(ExperimentalTextApi::class)
+private fun mont(weight: Int) =
+    Font(R.font.montserrat, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+
+val Montserrat = FontFamily(mont(400), mont(500), mont(600), mont(700), mont(800))
+
 private val colors = darkColorScheme(
-    primary = EfirColors.Blue,
-    onPrimary = Color.White,
-    secondary = EfirColors.Yellow,
-    onSecondary = Color(0xFF1A1400),
+    primary = EfirColors.Yellow,
+    onPrimary = EfirColors.OnYellow,
+    secondary = EfirColors.Blue,
+    onSecondary = Color.White,
     background = EfirColors.Background,
-    onBackground = Color(0xFFE8ECF5),
+    onBackground = EfirColors.Text,
     surface = EfirColors.Background,
-    onSurface = Color(0xFFE8ECF5),
-    surfaceVariant = EfirColors.Surface,
+    onSurface = EfirColors.Text,
+    surfaceVariant = EfirColors.Card,
     onSurfaceVariant = EfirColors.Muted,
-    surfaceContainer = EfirColors.Surface,
-    surfaceContainerHigh = EfirColors.SurfaceHigh,
-    surfaceContainerLow = EfirColors.Surface,
-    secondaryContainer = Color(0xFF233057),
-    onSecondaryContainer = Color.White,
-    outline = Color(0xFF2A3550),
+    surfaceContainer = EfirColors.Card,
+    surfaceContainerHigh = EfirColors.CardHigh,
+    surfaceContainerHighest = EfirColors.CardHigh,
+    surfaceContainerLow = EfirColors.Card,
+    outline = EfirColors.Stroke,
+    outlineVariant = EfirColors.Stroke,
     error = EfirColors.Live,
 )
 
 private val typography = Typography().let { t ->
+    val h = { s: TextStyle, w: FontWeight -> s.copy(fontFamily = Montserrat, fontWeight = w) }
     t.copy(
-        headlineMedium = t.headlineMedium.copy(fontWeight = FontWeight.Bold),
-        titleLarge = t.titleLarge.copy(fontWeight = FontWeight.Bold),
-        titleMedium = t.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp),
+        headlineLarge = h(t.headlineLarge, FontWeight.ExtraBold),
+        headlineMedium = h(t.headlineMedium, FontWeight.ExtraBold).copy(fontSize = 30.sp),
+        headlineSmall = h(t.headlineSmall, FontWeight.ExtraBold),
+        titleLarge = h(t.titleLarge, FontWeight.ExtraBold),
+        titleMedium = h(t.titleMedium, FontWeight.Bold),
+        titleSmall = h(t.titleSmall, FontWeight.Bold),
+        labelLarge = t.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+        labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
     )
 }
 

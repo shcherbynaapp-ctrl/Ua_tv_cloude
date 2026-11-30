@@ -3,24 +3,26 @@
 set -x
 OUT=ui-out
 mkdir -p $OUT
-shot() { sleep "${2:-4}"; adb exec-out screencap -p > "$OUT/$1.png"; }
+shot() { sleep "${2:-4}"; adb exec-out screencap -p > "$OUT/$1.png"; adb logcat -d -b crash > "$OUT/crash.txt"; }
+tap() { python3 tools/ui/tap.py "$1"; }
 adb install -r Efir.apk
-adb logcat -c
+adb logcat -c; adb logcat -b crash -c
 adb shell am start -n ua.efir.tv/.ui.MainActivity
-shot 01-start 20
-shot 02-home 40
-python3 tools/ui/tap.py "Канали";   shot 03-channels 6
-adb shell input swipe 500 1500 500 600 300; shot 04-channels-scroll 4
-python3 tools/ui/tap.py "Регіони";  shot 05-regions 5
-python3 tools/ui/tap.py "Улюблені"; shot 06-favorites 4
-python3 tools/ui/tap.py "Більше";   shot 07-more 4
-python3 tools/ui/tap.py "Головна";  shot 08-home-again 4
-# Відкрити перший канал з головного екрана.
-python3 tools/ui/tap.py "Дивитися"; shot 09-player 15
-adb shell input tap 540 300; shot 10-player-controls 2
-adb shell input keyevent KEYCODE_BACK; shot 11-back 4
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml $OUT/last-ui.xml
-adb logcat -d > $OUT/logcat-full.txt
-grep -E "AndroidRuntime|FATAL|EfirRepo|Exception" -A 30 $OUT/logcat-full.txt | head -400 > $OUT/crash.txt || true
-tail -c 2000000 $OUT/logcat-full.txt > $OUT/logcat.txt; rm $OUT/logcat-full.txt
+shot 01-start 25
+shot 02-home 45
+adb shell input swipe 540 1800 540 700 400; shot 03-home-scroll 4
+tap "Канали";   shot 04-channels 6
+tap "Суспільне"; shot 05-channels-public 3
+tap "Інші"; shot 06-channels-other 3
+tap "Регіони";  shot 07-regions 5
+tap "Улюблені"; shot 08-favorites 4
+tap "Більше";   shot 09-more 4
+tap "Головна";  shot 10-home-again 4
+tap "Дивитися"; shot 11-player 20
+adb shell input tap 540 400; shot 12-player-controls 1
+tap "На весь екран"; shot 13-fullscreen 8
+adb shell input keyevent KEYCODE_BACK; shot 14-after-fullscreen 5
+adb shell input keyevent KEYCODE_BACK; shot 15-back-home 4
+adb logcat -d | grep -E "Efir|ua.efir|AndroidRuntime" | tail -300 > $OUT/app-log.txt
+adb logcat -d -b crash > $OUT/crash.txt
 exit 0
