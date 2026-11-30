@@ -102,7 +102,7 @@ object EpgParser {
             event = parser.next()
         }
         val t = title?.takeIf { it.isNotEmpty() } ?: return null
-        return Programme(start, stop, t, desc?.takeIf { it.isNotEmpty() }, category)
+        return Programme(start, stop, t, desc?.takeIf { it.isNotEmpty() && !it.equals("No description available", ignoreCase = true) }, category)
     }
 
     private fun skip(parser: XmlPullParser) {
