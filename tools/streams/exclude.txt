@@ -1,0 +1,24 @@
+# Канали, які не беремо (регулярні вирази по tvg-id).
+# Платні пакети: їхні «безкоштовні» потоки в агрегаторах майже завжди піратські рестріми.
+^1Plus1International
+^Viasat
+^Setanta
+^MEGOGO
+^Megogo
+^Sport[1-5]\.
+^Sport1Baltic
+^Kino[12]\.
+^CinePlus
+^4ever
+^FilmUA
+^NationalGeographic
+^History2?Ukraine
+^NasheLubimoeKino
+^Prokino
+^Kinoliving
+^Kinowood
+^Bolt\.
+^Black\.
+^DiviSport
+# Медіа окупаційних адміністрацій.
+^Lugansk24
