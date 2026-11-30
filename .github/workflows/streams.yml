@@ -32,3 +32,8 @@ jobs:
         with:
           name: playlists
           path: playlists/
+
+      - name: Показати результат у журналі
+        run: |
+          for f in README.md ua-extra.m3u ua-all.m3u; do echo "=====BEGIN $f"; cat "playlists/$f"; echo "=====END $f"; done
+          echo "=====BEGIN report.json.gz.b64"; gzip -9c playlists/report.json | base64 -w0; echo; echo "=====END report.json.gz.b64"
