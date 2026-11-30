@@ -29,7 +29,7 @@ jobs:
       - name: Збірка
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          EFIR_BUILD=99999 ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk Efir.apk
 
       - name: Звільнити місце на диску

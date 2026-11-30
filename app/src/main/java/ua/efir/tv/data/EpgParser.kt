@@ -85,6 +85,8 @@ object EpgParser {
         return names
     }
 
+    private val titleSeparator = Regex("\\s*[┊|]{1,2}\\s*")
+
     private fun readProgramme(parser: XmlPullParser, start: Long, stop: Long): Programme? {
         var title: String? = null
         var desc: String? = null
@@ -101,7 +103,10 @@ object EpgParser {
             }
             event = parser.next()
         }
-        val t = title?.takeIf { it.isNotEmpty() } ?: return null
+        // Сайти інколи розтягують останню передачу дня на добу: такі записи не показуємо.
+        if (stop - start > 8 * 60 * 60 * 1000L) return null
+        // «Назва ┊ 11» -> «Назва · 11»
+        val t = title?.replace(titleSeparator, " · ")?.trim(' ', '·')?.takeIf { it.isNotEmpty() } ?: return null
         return Programme(start, stop, t, desc?.takeIf { it.isNotEmpty() && !it.equals("No description available", ignoreCase = true) }, category)
     }
 
