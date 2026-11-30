@@ -83,6 +83,20 @@ object Sources {
 
     val defaults = listOf(ukraine, ukrainianLanguage)
     val all = defaults + optional
+
+    /**
+     * Додаткові і резервні потоки українських каналів (оновлюються щоночі).
+     * Завжди ввімкнені і не залежать від налаштувань.
+     */
+    val extra = Source(
+        "extra:ua",
+        "Додаткові потоки",
+        "https://raw.githubusercontent.com/shcherbynaapp-ctrl/ua_tv_cloude/main/playlists/ua-extra.m3u",
+    )
+
+    /** Джерела, які завантажує додаток: вибрані користувачем плюс додаткові. */
+    fun active(selected: Set<String>): List<Source> =
+        all.filter { it.id in selected }.ifEmpty { defaults } + extra
 }
 
 object Categories {

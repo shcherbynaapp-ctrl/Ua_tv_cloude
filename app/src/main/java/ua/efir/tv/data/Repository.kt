@@ -134,7 +134,7 @@ class Repository(private val context: Context) {
         scope.launch {
             if (_channels.value.isEmpty()) _load.value = LoadState.Loading
             val settings = prefs.settings.value
-            val sources = Sources.all.filter { it.id in settings.sourceIds }.ifEmpty { Sources.defaults }
+            val sources = Sources.active(settings.sourceIds)
 
             // 1. Миттєво показуємо кеш з минулого запуску.
             if (!forceNetwork && _channels.value.isEmpty()) {
@@ -212,7 +212,7 @@ class Repository(private val context: Context) {
     suspend fun ensureLoadedFromCache() = withContext(Dispatchers.IO) {
         if (_channels.value.isNotEmpty()) return@withContext
         val settings = prefs.settings.value
-        val sources = Sources.all.filter { it.id in settings.sourceIds }.ifEmpty { Sources.defaults }
+        val sources = Sources.active(settings.sourceIds)
         val texts = sources.mapNotNull { src ->
             runCatching { Http.getText(src.url).also { writeCache(src, it) } }.getOrNull() ?: readCache(src)
         }
