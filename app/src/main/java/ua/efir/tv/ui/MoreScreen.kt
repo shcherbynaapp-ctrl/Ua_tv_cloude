@@ -33,15 +33,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ua.efir.tv.EfirApp
+import kotlinx.coroutines.launch
 import ua.efir.tv.data.Sources
 
 @Composable
-fun MoreScreen(modifier: Modifier = Modifier) {
+fun MoreScreen(modifier: Modifier = Modifier, onGuide: () -> Unit = {}) {
     val repo = EfirApp.repo
     val settings by repo.prefs.settings.collectAsStateWithLifecycle()
     val scan by repo.scan.collectAsStateWithLifecycle()
     val epg by repo.epg.collectAsStateWithLifecycle()
     var sourcesChanged by remember { mutableStateOf(false) }
+    val hiddenIds by repo.prefs.hidden.collectAsStateWithLifecycle()
+    var showHidden by remember { mutableStateOf(false) }
+    var updateState by remember { mutableStateOf<String?>(null) }
+    var update by remember { mutableStateOf<ua.efir.tv.data.UpdateInfo?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         Row(Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -80,7 +87,53 @@ fun MoreScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        Group("Перегляд") {
+            SwitchRow("Відкривати на весь екран", "Плеєр одразу в альбомній орієнтації", settings.fullscreenOnOpen) { v ->
+                repo.prefs.updateSettings { it.copy(fullscreenOnOpen = v) }
+            }
+            Divider()
+            SwitchRow("Вмикати останній канал", "Після запуску одразу відкривати те, що дивились", settings.autoplayLast) { v ->
+                repo.prefs.updateSettings { it.copy(autoplayLast = v) }
+            }
+            Divider()
+            SwitchRow("Перевіряти канали у фоні", "Кожні 4 години через Wi-Fi, щоб список був свіжим", settings.backgroundCheck) { v ->
+                repo.prefs.updateSettings { it.copy(backgroundCheck = v) }
+                ua.efir.tv.work.ScanWorker.schedule(context, v)
+            }
+            Divider()
+            Row(Modifier.fillMaxWidth().focusRing(RoundedCornerShape(20.dp)).clickable { showHidden = !showHidden }.padding(16.dp)) {
+                Column {
+                    Text("Приховані канали")
+                    Text(
+                        if (hiddenIds.isEmpty()) "Немає. Приховати можна в меню каналу (утримуйте його)" else "${hiddenIds.size}: натисніть, щоб повернути",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = EfirColors.Muted,
+                    )
+                }
+            }
+            if (showHidden) {
+                for (id in hiddenIds) {
+                    val ch = repo.channel(id)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (ch != null) LogoTile(ch, size = 40.dp, corner = 10.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(ch?.name ?: id, Modifier.weight(1f))
+                        androidx.compose.material3.TextButton(onClick = { repo.prefs.setHidden(id, false) }) {
+                            Text("Повернути", color = EfirColors.Yellow)
+                        }
+                    }
+                }
+            }
+        }
+
         Group("Телепрограма") {
+            Row(Modifier.fillMaxWidth().focusRing(RoundedCornerShape(20.dp)).clickable { onGuide() }.padding(16.dp)) {
+                Column {
+                    Text("Відкрити сітку програми")
+                    Text("Усі канали за часом, нагадування про передачі", style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)
+                }
+            }
+            Divider()
             SwitchRow("Показувати програму", "Розклад передач, де він є", settings.epgEnabled) { v ->
                 repo.prefs.updateSettings { it.copy(epgEnabled = v) }
                 if (v) repo.loadEpg(force = true)
@@ -136,8 +189,29 @@ fun MoreScreen(modifier: Modifier = Modifier) {
         }
 
         Group("Інше") {
-            Row(Modifier.fillMaxWidth().clickable { repo.prefs.clearRecents() }.padding(16.dp)) {
+            Row(Modifier.fillMaxWidth().focusRing(RoundedCornerShape(20.dp)).clickable { repo.prefs.clearRecents() }.padding(16.dp)) {
                 Text("Очистити історію переглядів")
+            }
+            Divider()
+            Row(
+                Modifier.fillMaxWidth().focusRing(RoundedCornerShape(20.dp)).clickable {
+                    val u = update
+                    if (u != null) {
+                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u.apkUrl)))
+                        return@clickable
+                    }
+                    updateState = "Перевіряємо…"
+                    scope.launch {
+                        val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ua.efir.tv.data.UpdateChecker.check() }
+                        update = found
+                        updateState = if (found != null) "Доступна версія ${found.versionName}. Натисніть, щоб завантажити" else "У вас найновіша версія"
+                    }
+                }.padding(16.dp),
+            ) {
+                Column {
+                    Text("Версія ${ua.efir.tv.BuildConfig.VERSION_NAME}")
+                    Text(updateState ?: "Натисніть, щоб перевірити оновлення", style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)
+                }
             }
         }
 
@@ -165,7 +239,7 @@ private fun Group(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().focusRing(RoundedCornerShape(20.dp)).clickable { onChange(!checked) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)

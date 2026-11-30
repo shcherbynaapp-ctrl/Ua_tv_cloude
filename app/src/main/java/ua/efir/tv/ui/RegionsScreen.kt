@@ -112,6 +112,7 @@ fun RegionsScreen(modifier: Modifier = Modifier, openRegion: (String) -> Unit) {
                 Modifier
                     .clip(RoundedCornerShape(18.dp))
                     .background(EfirColors.Card)
+                    .focusRing(RoundedCornerShape(18.dp))
                     .combinedClickable(
                         onClick = { openRegion(r.code) },
                         onLongClick = { repo.prefs.updateSettings { it.copy(myRegion = r.code) } },
@@ -139,7 +140,6 @@ fun RegionScreen(code: String, actions: ChannelActions, modifier: Modifier = Mod
     val favorites by repo.prefs.favorites.collectAsStateWithLifecycle()
     val settings by repo.prefs.settings.collectAsStateWithLifecycle()
     val now = rememberNow()
-    val toggleFavorite = rememberFavoriteToggle()
     val region = Regions.byCode(code) ?: return
     val local = remember(visible, code) { visible.filter { code in it.channel.regions } }
     val national = remember(visible) { visible.filter { it.channel.isUkrainian && !it.channel.isRegional }.take(12) }
@@ -174,14 +174,14 @@ fun RegionScreen(code: String, actions: ChannelActions, modifier: Modifier = Mod
             }
         }
         items(local, key = { "l_" + it.channel.id }) { item ->
-            ChannelRow(item, epg, now, item.channel.id in favorites, { actions.play(item.channel.id, ids) }, { toggleFavorite(item.channel) })
+            ChannelRow(item, epg, now, item.channel.id in favorites, { actions.play(item.channel.id, ids) }, { repo.prefs.toggleFavorite(item.channel.id) }, { actions.menu(item.channel) })
             HorizontalDivider(color = EfirColors.Stroke.copy(alpha = 0.6f), modifier = Modifier.padding(start = 20.dp))
         }
         item {
             SectionLabel("Загальнонаціональні", Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 6.dp))
         }
         items(national, key = { "n_" + it.channel.id }) { item ->
-            ChannelRow(item, epg, now, item.channel.id in favorites, { actions.play(item.channel.id, ids) }, { toggleFavorite(item.channel) })
+            ChannelRow(item, epg, now, item.channel.id in favorites, { actions.play(item.channel.id, ids) }, { repo.prefs.toggleFavorite(item.channel.id) }, { actions.menu(item.channel) })
             HorizontalDivider(color = EfirColors.Stroke.copy(alpha = 0.6f), modifier = Modifier.padding(start = 20.dp))
         }
     }

@@ -12,8 +12,10 @@ android {
         applicationId = "ua.efir.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // Номер збірки GitHub Actions стає номером версії, щоб працювали оновлення.
+        val build = (System.getenv("EFIR_BUILD") ?: "1").toInt()
+        versionCode = build
+        versionName = "1.$build"
     }
 
     signingConfigs {
@@ -51,6 +53,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -75,6 +78,10 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
     implementation("androidx.media3:media3-ui:$media3")
+
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.core:core-splashscreen:1.0.1")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil-svg:2.7.0")

@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -71,7 +72,7 @@ private val homeFilters = listOf(
 )
 
 @Composable
-fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch: () -> Unit) {
+fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch: () -> Unit, onGuide: () -> Unit) {
     val repo = EfirApp.repo
     val load by repo.load.collectAsStateWithLifecycle()
     val visible by repo.visible.collectAsStateWithLifecycle()
@@ -79,7 +80,6 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
     val epg by repo.epg.collectAsStateWithLifecycle()
     val recents by repo.prefs.recents.collectAsStateWithLifecycle()
     val now = rememberNow()
-    val toggleFavorite = rememberFavoriteToggle()
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
 
     val byId = remember(visible) { visible.associateBy { it.channel.id } }
@@ -98,20 +98,21 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
             ?: visible.firstOrNull { it.channel.isUkrainian } ?: visible.firstOrNull()
     }
 
-    if (load is LoadState.Loading && visible.isEmpty() && !scan.running) {
-        LoadingState("Завантажуємо канали…", modifier)
-        return
-    }
-
     LazyVerticalGrid(
-        columns = GridCells.Fixed(3),
+        columns = GridCells.Adaptive(108.dp),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        full { Header(onSearch) }
+        full { Header(onSearch, onGuide) }
         full { ScanBanner(scan, visible.size) }
+
+        // Заглушки, поки йде перше завантаження.
+        if (visible.isEmpty() && load !is LoadState.Error) {
+            full { Box(Modifier.fillMaxWidth().height(200.dp).shimmer(RoundedCornerShape(28.dp))) }
+            items(9) { Box(Modifier.fillMaxWidth().aspectRatio(0.72f).shimmer(RoundedCornerShape(20.dp))) }
+        }
 
         val loadState = load
         if (loadState is LoadState.Error && visible.isEmpty()) {
@@ -129,7 +130,7 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     items(recentItems, key = { it.channel.id }) { item ->
                         Column(
-                            Modifier.width(76.dp).clip(RoundedCornerShape(16.dp)).clickable { actions.play(item.channel.id, ids) },
+                            Modifier.width(76.dp).clip(RoundedCornerShape(16.dp)).focusRing().clickable { actions.play(item.channel.id, ids) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             LogoTile(item.channel, size = 76.dp, corner = 20.dp)
@@ -165,7 +166,12 @@ fun HomeScreen(actions: ChannelActions, modifier: Modifier = Modifier, onSearch:
         }
 
         items(grid, key = { it.channel.id }) { item ->
-            GridCard(item, epg, now, onClick = { actions.play(item.channel.id, gridIds) }, onLongClick = { toggleFavorite(item.channel) })
+            GridCard(
+                item, epg, now,
+                onClick = { actions.play(item.channel.id, gridIds) },
+                onLongClick = { actions.menu(item.channel) },
+                modifier = Modifier.animateItem(),
+            )
         }
     }
 }
@@ -175,14 +181,20 @@ private fun LazyGridScope.full(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Header(onSearch: () -> Unit) {
+private fun Header(onSearch: () -> Unit, onGuide: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         BrandMark()
         Spacer(Modifier.width(12.dp))
         Text("Ефір", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
         IconButton(
+            onClick = onGuide,
+            modifier = Modifier.size(48.dp).focusRing(CircleShape),
+            colors = IconButtonDefaults.iconButtonColors(containerColor = EfirColors.Card),
+        ) { Icon(Icons.Outlined.CalendarMonth, "Телепрограма", tint = EfirColors.Text) }
+        Spacer(Modifier.width(10.dp))
+        IconButton(
             onClick = onSearch,
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(48.dp).focusRing(CircleShape),
             colors = IconButtonDefaults.iconButtonColors(containerColor = EfirColors.Card),
         ) { Icon(Icons.Filled.Search, "Пошук", tint = EfirColors.Text) }
     }
@@ -222,6 +234,7 @@ private fun Hero(item: ChannelUi, epg: EpgState, now: Long, onPlay: () -> Unit) 
             .clip(RoundedCornerShape(28.dp))
             .background(EfirColors.hero)
             .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(28.dp))
+            .focusRing(RoundedCornerShape(28.dp))
             .clickable(onClick = onPlay)
             .padding(22.dp),
     ) {
@@ -277,6 +290,7 @@ fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit) {
         text,
         Modifier
             .clip(CircleShape)
+            .focusRing(CircleShape)
             .then(
                 if (selected) Modifier.background(EfirColors.Yellow)
                 else Modifier.border(1.dp, EfirColors.Stroke, CircleShape)
@@ -291,16 +305,20 @@ fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun GridCard(item: ChannelUi, epg: EpgState, now: Long, onClick: () -> Unit, onLongClick: () -> Unit) {
+fun GridCard(item: ChannelUi, epg: EpgState, now: Long, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
     val (live, _) = nowAndNext(epg.programmes[item.channel.id], now)
     Column(
-        Modifier
+        modifier
             .clip(RoundedCornerShape(20.dp))
+            .focusRing(RoundedCornerShape(20.dp))
             .background(EfirColors.Card)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(10.dp),
     ) {
-        LogoTile(item.channel, modifier = Modifier.fillMaxWidth().aspectRatio(1f), size = null, corner = 14.dp)
+        Box {
+            LogoTile(item.channel, modifier = Modifier.fillMaxWidth().aspectRatio(1f), size = null, corner = 14.dp)
+            if (item.isNew) NewBadge(Modifier.align(Alignment.TopStart).padding(6.dp))
+        }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

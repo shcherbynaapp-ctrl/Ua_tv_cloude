@@ -1,6 +1,5 @@
 package ua.efir.tv.ui
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -36,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import kotlinx.coroutines.delay
-import ua.efir.tv.EfirApp
 import ua.efir.tv.data.Categories
 import ua.efir.tv.data.Channel
 import ua.efir.tv.data.ChannelUi
@@ -191,18 +188,6 @@ fun nowAndNext(list: List<Programme>?, now: Long): Pair<Programme?, Programme?> 
     val live = list.firstOrNull { it.isLive(now) }
     val next = list.firstOrNull { it.start >= (live?.stop ?: now) }
     return live to next
-}
-
-/** Довге натискання: додати або прибрати з улюблених. */
-@Composable
-fun rememberFavoriteToggle(): (Channel) -> Unit {
-    val context = LocalContext.current
-    return { ch ->
-        val prefs = EfirApp.repo.prefs
-        val was = ch.id in prefs.favorites.value
-        prefs.toggleFavorite(ch.id)
-        Toast.makeText(context, if (was) "Прибрано з улюблених" else "Додано в улюблені", Toast.LENGTH_SHORT).show()
-    }
 }
 
 fun plural(n: Int, one: String, few: String, many: String): String {

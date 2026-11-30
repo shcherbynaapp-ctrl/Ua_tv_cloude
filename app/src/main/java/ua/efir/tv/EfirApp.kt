@@ -4,7 +4,10 @@ import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
+import ua.efir.tv.data.CrashReporter
 import ua.efir.tv.data.Repository
+import ua.efir.tv.work.Reminders
+import ua.efir.tv.work.ScanWorker
 
 class EfirApp : Application(), ImageLoaderFactory {
     lateinit var repository: Repository
@@ -13,7 +16,10 @@ class EfirApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        CrashReporter.install(this)
         repository = Repository(this)
+        Reminders.createChannel(this)
+        ScanWorker.schedule(this, repository.prefs.settings.value.backgroundCheck)
     }
 
     override fun newImageLoader(): ImageLoader =

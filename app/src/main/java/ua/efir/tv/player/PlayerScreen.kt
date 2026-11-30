@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.PlayArrow
@@ -103,7 +104,9 @@ import ua.efir.tv.ui.LiveBadge
 import ua.efir.tv.ui.LogoTile
 import ua.efir.tv.ui.ProgressLine
 import ua.efir.tv.ui.SectionLabel
+import ua.efir.tv.ui.ProgrammeSheet
 import ua.efir.tv.ui.categoryText
+import ua.efir.tv.ui.focusRing
 import ua.efir.tv.ui.formatTime
 import ua.efir.tv.ui.nowAndNext
 import ua.efir.tv.ui.qualityBadge
@@ -219,6 +222,8 @@ private fun PortraitPlayer(
     val visible by repo.visible.collectAsStateWithLifecycle()
     val favorites by repo.prefs.favorites.collectAsStateWithLifecycle()
     val now = rememberNow()
+    val reminders by repo.prefs.reminders.collectAsStateWithLifecycle()
+    var selected by remember { mutableStateOf<Programme?>(null) }
     var controls by remember { mutableStateOf(true) }
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(controls, tick) { if (controls) { delay(3_500); controls = false } }
@@ -231,6 +236,7 @@ private fun PortraitPlayer(
         controller.playlist.filter { it != controller.channelId && it in okIds }.mapNotNull { repo.channel(it) }
     }
 
+    PortraitSheet(channel, selected) { selected = null }
     Column(Modifier.fillMaxSize().background(EfirColors.Background).statusBarsPadding()) {
         Box(
             Modifier
@@ -299,13 +305,15 @@ private fun PortraitPlayer(
                     )
                 }
             } else {
-                for (p in schedule) full { ProgrammeItem(p, now) }
+                for (p in schedule) full {
+                    ProgrammeItem(p, now, reminded = "${controller.channelId}|${p.start}" in reminders) { selected = p }
+                }
             }
             if (others.isNotEmpty()) {
                 full { SectionLabel("Інші канали", Modifier.padding(top = 16.dp)) }
                 items(others, key = { it.id }) { ch ->
                     Column(
-                        Modifier.clip(RoundedCornerShape(16.dp)).clickable { controller.switchToId(ch.id) },
+                        Modifier.clip(RoundedCornerShape(16.dp)).focusRing(RoundedCornerShape(16.dp)).clickable { controller.switchToId(ch.id) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         LogoTile(ch, Modifier.fillMaxWidth().aspectRatio(1f), size = null, corner = 18.dp)
@@ -316,6 +324,11 @@ private fun PortraitPlayer(
             }
         }
     }
+}
+
+@Composable
+private fun PortraitSheet(channel: Channel?, selected: Programme?, onDismiss: () -> Unit) {
+    if (channel != null && selected != null) ProgrammeSheet(channel, selected, onWatch = null, onDismiss = onDismiss)
 }
 
 private fun LazyGridScope.full(content: @Composable () -> Unit) {
@@ -377,12 +390,14 @@ private fun InfoRow(channel: Channel, controller: PlayerController, isFavorite: 
 }
 
 @Composable
-private fun ProgrammeItem(p: Programme, now: Long) {
+private fun ProgrammeItem(p: Programme, now: Long, reminded: Boolean, onClick: () -> Unit) {
     val live = p.isLive(now)
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
+            .focusRing(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
             .then(if (live) Modifier.background(EfirColors.Card).border(1.dp, EfirColors.Yellow.copy(alpha = 0.5f), RoundedCornerShape(16.dp)) else Modifier)
             .padding(horizontal = if (live) 14.dp else 4.dp, vertical = if (live) 12.dp else 6.dp),
     ) {
@@ -403,7 +418,9 @@ private fun ProgrammeItem(p: Programme, now: Long) {
                 color = if (live) EfirColors.Text else EfirColors.Text.copy(alpha = 0.85f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
+            if (reminded) Icon(Icons.Filled.NotificationsActive, "Нагадування", tint = EfirColors.Yellow, modifier = Modifier.size(18.dp))
         }
         if (live) {
             p.description?.let {

@@ -57,7 +57,7 @@ import ua.efir.tv.data.StreamStatus
 
 private enum class Segment(val title: String, val header: String) {
     NATIONAL("Ефірні", "Загальнонаціональні"),
-    PUBLIC("Суспільне", "Суспільне мовлення"),
+    PUBLIC("Суспільне", "Суспільні та державні"),
     OTHER("Інші", "Регіональні та інші"),
 }
 
@@ -80,7 +80,6 @@ fun ChannelsScreen(
     val favorites by repo.prefs.favorites.collectAsStateWithLifecycle()
     val scan by repo.scan.collectAsStateWithLifecycle()
     val now = rememberNow()
-    val toggleFavorite = rememberFavoriteToggle()
 
     var query by rememberSaveable { mutableStateOf("") }
     var segmentIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -149,13 +148,16 @@ fun ChannelsScreen(
             }
         }
         items(filtered, key = { it.channel.id }) { item ->
-            ChannelRow(
-                item, epg, now,
-                isFavorite = item.channel.id in favorites,
-                onClick = { actions.play(item.channel.id, ids) },
-                onFavorite = { toggleFavorite(item.channel) },
-            )
-            HorizontalDivider(color = EfirColors.Stroke.copy(alpha = 0.6f), modifier = Modifier.padding(start = 20.dp))
+            Column(Modifier.animateItem()) {
+                ChannelRow(
+                    item, epg, now,
+                    isFavorite = item.channel.id in favorites,
+                    onClick = { actions.play(item.channel.id, ids) },
+                    onFavorite = { repo.prefs.toggleFavorite(item.channel.id) },
+                    onLongClick = { actions.menu(item.channel) },
+                )
+                HorizontalDivider(color = EfirColors.Stroke.copy(alpha = 0.6f), modifier = Modifier.padding(start = 20.dp))
+            }
         }
     }
 }
@@ -195,6 +197,7 @@ fun SegmentedControl(titles: List<String>, selected: Int, onSelect: (Int) -> Uni
                     .weight(1f)
                     .clip(RoundedCornerShape(14.dp))
                     .background(if (on) EfirColors.Yellow else EfirColors.Card)
+                    .focusRing(RoundedCornerShape(14.dp))
                     .clickable { onSelect(i) }
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
@@ -214,24 +217,30 @@ fun ChannelRow(
     isFavorite: Boolean,
     onClick: () -> Unit,
     onFavorite: () -> Unit,
+    onLongClick: () -> Unit = onFavorite,
 ) {
     val (live, next) = nowAndNext(epg.programmes[item.channel.id], now)
     Column(
         Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onFavorite)
+            .focusRing(RoundedCornerShape(16.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LogoTile(item.channel, size = 56.dp, corner = 16.dp)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(
-                    item.channel.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        item.channel.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (item.isNew) { Spacer(Modifier.width(8.dp)); NewBadge() }
+                }
                 Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(

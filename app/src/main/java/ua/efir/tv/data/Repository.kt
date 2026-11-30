@@ -50,6 +50,8 @@ data class ChannelUi(
     val status: StreamStatus,
     /** Індекс потоку, який варто відтворювати першим. */
     val preferredStream: Int,
+    /** Канал з'явився за останній тиждень. */
+    val isNew: Boolean = false,
 )
 
 class Repository(private val context: Context) {
@@ -76,9 +78,17 @@ class Repository(private val context: Context) {
     private var epgJob: Job? = null
 
     /** Усі канали зі статусом, з урахуванням налаштувань. Українські канали першими. */
+    private val _newIds = MutableStateFlow<Set<String>>(emptySet())
+
+    private data class Filters(val settings: Settings, val hidden: Set<String>, val newIds: Set<String>)
+
+    private val filters = combine(prefs.settings, prefs.hidden, _newIds) { s, h, n -> Filters(s, h, n) }
+
     val visible: StateFlow<List<ChannelUi>> =
-        combine(_channels, _results, prefs.settings, _scan) { channels, results, settings, scan ->
+        combine(_channels, _results, filters, _scan) { channels, results, f, scan ->
+            val settings = f.settings
             channels.mapNotNull { ch ->
+                if (ch.id in f.hidden) return@mapNotNull null
                 val r = results[ch.id]
                 val status = when {
                     r == null -> StreamStatus.UNKNOWN
@@ -95,7 +105,7 @@ class Repository(private val context: Context) {
                     status == StreamStatus.UNKNOWN && !scan.running && scan.lastScan == 0L -> true
                     else -> false
                 }
-                if (show) ChannelUi(ch, status, if (r != null && r >= 0) r else 0) else null
+                if (show) ChannelUi(ch, status, if (r != null && r >= 0) r else 0, ch.id in f.newIds) else null
             }
         }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
@@ -103,6 +113,10 @@ class Repository(private val context: Context) {
     init { File(context.filesDir, "meta").mkdirs() }
 
     init {
+        // Оновлюємо віджет, коли змінюються улюблені.
+        scope.launch {
+            prefs.favorites.collect { ua.efir.tv.widget.FavoritesWidget.refresh(context) }
+        }
         val (time, cached) = prefs.readScan()
         _results.value = cached
         _scan.value = ScanState(lastScan = time, online = cached.values.count { it >= 0 })
@@ -172,15 +186,33 @@ class Repository(private val context: Context) {
                 val regions = if (ch.isUkrainian) (m?.regions.orEmpty() + Regions.guess(local ?: ch.name)) else emptySet()
                 ch.copy(name = local ?: ch.name, latinName = ch.name, regions = regions)
             }
+            .also { list -> _newIds.value = prefs.updateFirstSeen(list.map { it.id }, System.currentTimeMillis()) }
             .sortedWith(compareBy<Channel> { !it.isUkrainian }.thenComparator { a, b -> collator.compare(a.name, b.name) })
     }
 
     /** Перевіряє всі канали і зберігає результат. Список оновлюється під час перевірки. */
     fun rescan() {
         scanJob?.cancel()
+        if (_channels.value.isEmpty()) return
+        scanJob = scope.launch { scanNow() }
+    }
+
+    /** Завантажує канали з кешу (для фонової перевірки, коли додаток закритий). */
+    suspend fun ensureLoadedFromCache() = withContext(Dispatchers.IO) {
+        if (_channels.value.isNotEmpty()) return@withContext
+        val settings = prefs.settings.value
+        val sources = Sources.all.filter { it.id in settings.sourceIds }.ifEmpty { Sources.defaults }
+        val texts = sources.mapNotNull { src ->
+            runCatching { Http.getText(src.url).also { writeCache(src, it) } }.getOrNull() ?: readCache(src)
+        }
+        if (texts.isNotEmpty()) setChannels(texts.flatMap { M3uParser.parse(it) })
+    }
+
+    /** Перевіряє всі канали і чекає завершення. */
+    suspend fun scanNow() {
         val channels = _channels.value
         if (channels.isEmpty()) return
-        scanJob = scope.launch {
+        try {
             val live = ConcurrentHashMap<String, Int>()
             _scan.update { it.copy(running = true, checked = 0, total = channels.size, online = 0) }
             // Канали, що працювали минулого разу, лишаються видимими, доки не перевіримо знову.
@@ -209,8 +241,13 @@ class Repository(private val context: Context) {
             _results.value = final
             prefs.writeScan(now, final)
             _scan.update { it.copy(running = false, lastScan = now) }
+        } finally {
+            _scan.update { it.copy(running = false) }
         }
     }
+
+    /** Чи свіжа остання перевірка (для фонового запуску). */
+    fun lastScanAge(): Long = System.currentTimeMillis() - _scan.value.lastScan
 
     /** Повідомлення від плеєра: потік не відтворюється або вдалося відтворити інший. */
     fun reportPlayback(channelId: String, workingIndex: Int) {

@@ -37,6 +37,7 @@ class PlayerActivity : ComponentActivity() {
         window.statusBarColor = android.graphics.Color.TRANSPARENT
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
         applySystemBars(resources.configuration)
+        if (savedInstanceState == null && ua.efir.tv.EfirApp.repo.prefs.settings.value.fullscreenOnOpen) setFullscreen(true)
         createController(intent)
         setContent {
             EfirTheme {
@@ -174,11 +175,14 @@ class PlayerActivity : ComponentActivity() {
         private const val EXTRA_ID = "channel_id"
         private const val EXTRA_PLAYLIST = "playlist"
 
-        fun start(context: Context, channelId: String, playlist: List<String>) {
-            val intent = Intent(context, PlayerActivity::class.java)
+        fun intent(context: Context, channelId: String, playlist: List<String>): Intent =
+            Intent(context, PlayerActivity::class.java)
                 .putExtra(EXTRA_ID, channelId)
                 .putStringArrayListExtra(EXTRA_PLAYLIST, ArrayList(playlist.ifEmpty { listOf(channelId) }))
-            context.startActivity(intent)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        fun start(context: Context, channelId: String, playlist: List<String>) {
+            context.startActivity(intent(context, channelId, playlist))
         }
     }
 }

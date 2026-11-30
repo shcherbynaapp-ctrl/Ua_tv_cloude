@@ -26,9 +26,10 @@ data class Channel(
 ) {
     val isUkrainian: Boolean get() = country == "ua"
     val geoBlocked: Boolean get() = streams.all { "Geo-blocked" in it.labels }
+    /** Суспільне мовлення та державні канали (Перший, Рада, FREEДОМ, Дім). */
     val isPublic: Boolean
-        get() = id.contains("suspilne") || name.contains("Суспільне", ignoreCase = true) ||
-            latinName.contains("Suspilne", ignoreCase = true)
+        get() = id.contains("suspilne") || id == "pershyi.ua" || id == "radatv.ua" || id == "freedom.ua" || id == "dim.ua" ||
+            name.contains("Суспільне", ignoreCase = true) || latinName.contains("Suspilne", ignoreCase = true)
     val isRegional: Boolean get() = regions.isNotEmpty() && !id.startsWith("suspilnenews")
     val bestQuality: Int get() = streams.maxOfOrNull { it.quality?.dropLast(1)?.toIntOrNull() ?: 0 } ?: 0
 }
