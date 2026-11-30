@@ -40,6 +40,7 @@ class PlayerActivity : ComponentActivity() {
         createController(intent)
         setContent {
             EfirTheme {
+                androidx.compose.material3.Surface(color = ua.efir.tv.ui.EfirColors.Background, contentColor = ua.efir.tv.ui.EfirColors.Text) {
                 controllerState.value?.let {
                     PlayerScreen(
                         it, inPip.value, overlayVisible,
@@ -47,6 +48,7 @@ class PlayerActivity : ComponentActivity() {
                         onPip = ::enterPip,
                         onFullscreen = ::setFullscreen,
                     )
+                }
                 }
             }
         }

@@ -84,7 +84,11 @@ fun ChannelsScreen(
 
     var query by rememberSaveable { mutableStateOf("") }
     var segmentIndex by rememberSaveable { mutableIntStateOf(0) }
-    val segment = Segment.entries[segmentIndex]
+    // Показуємо лише розділи, де є канали.
+    val segments = remember(visible) {
+        Segment.entries.filter { s -> visible.any { segmentOf(it) == s } }.ifEmpty { listOf(Segment.NATIONAL) }
+    }
+    val segment = segments[segmentIndex.coerceIn(0, segments.lastIndex)]
     val focus = remember { FocusRequester() }
     LaunchedEffect(focusSearch) {
         if (focusSearch) {
@@ -116,7 +120,7 @@ fun ChannelsScreen(
         }
         if (query.isBlank()) {
             item {
-                SegmentedControl(Segment.entries.map { it.title }, segmentIndex, { segmentIndex = it }, Modifier.padding(horizontal = 16.dp))
+                SegmentedControl(segments.map { it.title }, segments.indexOf(segment), { segmentIndex = it }, Modifier.padding(horizontal = 16.dp))
             }
         }
         item {

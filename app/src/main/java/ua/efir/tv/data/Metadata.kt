@@ -13,6 +13,10 @@ object Metadata {
     private const val MAX_AGE = 7L * 24 * 60 * 60 * 1000
 
     private val cyrillic = Regex("[\\u0400-\\u04FF]")
+    private val englishWords = Regex(
+        "\\b(international|news|music|kids|sport|sports|movie|movies|cinema|life|world|travel|fashion|business|comedy|family|star|show|live|club|hits|channel)\\b",
+        RegexOption.IGNORE_CASE,
+    )
 
     /** Повертає дані для каналів з ключем M3uParser.channelKey (наприклад "1plus1ukraina.ua"). */
     fun load(dir: File, force: Boolean = false): Map<String, ChannelMeta> {
@@ -43,7 +47,9 @@ object Metadata {
                 }
                 r.endObject()
                 if (id != null && country == "UA") {
-                    val local = (listOfNotNull(name) + alt).firstOrNull { cyrillic.containsMatchIn(it) }
+                    // Транслітерацію англійських назв ("1+1 Інтернешнл") не беремо.
+                    val english = name != null && englishWords.containsMatchIn(name)
+                    val local = if (english) null else (listOfNotNull(name) + alt).firstOrNull { cyrillic.containsMatchIn(it) }
                     names[id.lowercase()] = local to nsfw
                 }
             }
