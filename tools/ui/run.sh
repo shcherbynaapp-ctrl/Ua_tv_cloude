@@ -11,6 +11,8 @@ adb logcat -c; adb logcat -b crash -c
 adb shell am start -n ua.efir.tv/.ui.MainActivity
 shot 01-splash 2
 shot 02-home 50
+shot 02b-home-preview 8
+adb shell input swipe 900 500 150 500 250; shot 02c-home-preview-next 10
 adb shell input swipe 540 1800 540 700 400; shot 03-home-scroll 4
 # Довге натискання на картку каналу: меню.
 adb shell input swipe 200 1500 200 1500 900; shot 04-channel-menu 3

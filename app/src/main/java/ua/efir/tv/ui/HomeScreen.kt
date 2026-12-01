@@ -3,6 +3,9 @@ package ua.efir.tv.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -353,7 +356,7 @@ private fun GlassIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
 
 @Composable
 private fun HeroSkeleton(onSearch: () -> Unit, onGuide: () -> Unit, error: Boolean) {
-    Column(Modifier.fillMaxWidth().height(470.dp).aurora(EfirColors.Blue)) {
+    Column(Modifier.fillMaxWidth().height(420.dp).aurora(EfirColors.Blue)) {
         HeroTopBar(onSearch, onGuide)
         Spacer(Modifier.weight(1f))
         if (!error) {
@@ -384,19 +387,37 @@ private fun HeroPager(
     // Слайди гортаються самі, поки користувач їх не чіпає.
     LaunchedEffect(pager, items.size) {
         while (items.size > 1) {
-            delay(7_000)
+            delay(12_000)
             if (!pager.isScrollInProgress) pager.animateScrollToPage((pager.currentPage + 1) % items.size)
         }
     }
-    Box(Modifier.fillMaxWidth().height(500.dp)) {
+    Box(Modifier.fillMaxWidth().height(420.dp)) {
         HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
             val item = items[page]
             val ch = item.channel
             val p = live[ch.id]
             Box(Modifier.fillMaxSize().aurora(EfirColors.tint(ch.name)).clickable { onPlay(ch.id) }) {
-                Column(Modifier.align(Alignment.BottomStart).widthIn(max = 600.dp).padding(start = 20.dp, end = 20.dp, bottom = 34.dp)) {
+                // Мікропрев'ю: живий кадр з трансляції замість порожнього фону.
+                val previewMod = Modifier.fillMaxWidth().fillMaxHeight(0.78f).align(Alignment.TopCenter)
+                if (page == pager.settledPage) {
+                    HeroLivePreview(ch, previewMod)
+                } else {
+                    PreviewFrames.frames[ch.id]?.let { Image(it, null, previewMod, contentScale = ContentScale.Crop) }
+                }
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.55f),
+                            0.22f to Color.Transparent,
+                            0.45f to EfirColors.Background.copy(alpha = 0.15f),
+                            0.72f to EfirColors.Background.copy(alpha = 0.85f),
+                            1f to EfirColors.Background,
+                        ),
+                    ),
+                )
+                Column(Modifier.align(Alignment.BottomStart).widthIn(max = 600.dp).padding(start = 20.dp, end = 20.dp, bottom = 30.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LogoTile(ch, size = 46.dp, corner = 13.dp)
+                        LogoTile(ch, size = 40.dp, corner = 12.dp)
                         Spacer(Modifier.width(10.dp))
                         Row(
                             Modifier.clip(CircleShape).background(EfirColors.Glass).padding(horizontal = 10.dp, vertical = 6.dp),
@@ -408,12 +429,12 @@ private fun HeroPager(
                         }
                         qualityBadge(ch)?.let { Spacer(Modifier.width(8.dp)); HdBadge(text = it) }
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         p?.title ?: ch.name,
-                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 32.sp, lineHeight = 35.sp, letterSpacing = (-1).sp),
+                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 31.sp, letterSpacing = (-0.6).sp),
                         color = Color.White,
-                        maxLines = 3,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -430,10 +451,10 @@ private fun HeroPager(
                             Box(Modifier.fillMaxWidth(p.progress(now)).height(4.dp).clip(CircleShape).background(EfirColors.Yellow))
                         }
                     }
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(14.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Row(
-                            Modifier.weight(1f).height(52.dp).clip(CircleShape).background(Color.White).focusRing(CircleShape).clickable { onPlay(ch.id) },
+                            Modifier.weight(1f).height(48.dp).clip(CircleShape).background(Color.White).focusRing(CircleShape).clickable { onPlay(ch.id) },
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -444,7 +465,7 @@ private fun HeroPager(
                         Spacer(Modifier.width(10.dp))
                         val fav = ch.id in favorites
                         Box(
-                            Modifier.size(52.dp).clip(CircleShape).background(EfirColors.Glass).focusRing(CircleShape)
+                            Modifier.size(48.dp).clip(CircleShape).background(EfirColors.Glass).focusRing(CircleShape)
                                 .clickable { EfirApp.repo.prefs.toggleFavorite(ch.id) },
                             contentAlignment = Alignment.Center,
                         ) {
