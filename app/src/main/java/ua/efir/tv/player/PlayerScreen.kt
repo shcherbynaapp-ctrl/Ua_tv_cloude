@@ -49,6 +49,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.CastConnected
 import androidx.compose.material.icons.filled.Favorite
@@ -399,6 +400,14 @@ private fun InfoRow(channel: Channel, controller: PlayerController, isFavorite: 
                     text = { Text("Формат: ${resizeModes[ui.resizeIndex].second}") },
                     leadingIcon = { Icon(Icons.Filled.AspectRatio, null) },
                     onClick = { ui.cycleResize() },
+                )
+                DropdownMenuItem(
+                    text = {
+                        val at = controller.sleepAt
+                        Text(if (at == null) "Таймер сну: вимкнено" else "Таймер сну: о ${ua.efir.tv.ui.formatTime(at)}")
+                    },
+                    leadingIcon = { Icon(Icons.Filled.Bedtime, null) },
+                    onClick = { controller.cycleSleepTimer() },
                 )
                 DropdownMenuItem(
                     text = { Text("Картинка в картинці") },

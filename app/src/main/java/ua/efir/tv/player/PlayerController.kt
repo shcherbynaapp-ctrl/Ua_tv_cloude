@@ -315,6 +315,34 @@ class PlayerController(private val context: Context, val playlist: List<String>,
         error = "Канал зараз не транслюється"
     }
 
+    // ------------------------------------------------------------ таймер сну
+
+    /** Коли зупинити перегляд (мс) або null. */
+    var sleepAt by mutableStateOf<Long?>(null)
+        private set
+    private val sleepRunnable = Runnable {
+        sleepAt = null
+        player.pause()
+        castPlayer?.takeIf { castDevice != null }?.pause()
+        buffering = false
+        error = "Таймер сну: перегляд зупинено"
+    }
+
+    /** Наступний варіант таймера: вимк. → 30 → 60 → 90 хв → вимк. */
+    fun cycleSleepTimer() {
+        val left = sleepAt?.let { ((it - System.currentTimeMillis()) / 60_000).toInt() } ?: 0
+        val next = when {
+            sleepAt == null -> 30
+            left < 30 -> 60
+            left < 60 -> 90
+            else -> null
+        }
+        main.removeCallbacks(sleepRunnable)
+        if (next == null) { sleepAt = null; return }
+        sleepAt = System.currentTimeMillis() + next * 60_000L
+        main.postDelayed(sleepRunnable, next * 60_000L)
+    }
+
     fun retry() = playCurrent(0)
 
     fun next() = switchTo(index + 1)

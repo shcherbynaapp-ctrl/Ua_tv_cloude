@@ -17,25 +17,27 @@ import ua.efir.tv.R
 
 object EfirColors {
     // Графітова гама: майже чорне тло, м'які поверхні, один теплий акцент.
-    val Background = Color(0xFF0A0B0F)
-    val Card = Color(0xFF15171D)
-    val CardHigh = Color(0xFF1D2028)
-    val Stroke = Color(0xFF242832)
+    val Background = Color(0xFF07070C)
+    val Card = Color(0xFF13131D)
+    val CardHigh = Color(0xFF1C1C29)
+    val Stroke = Color(0xFF24243A)
     val Tile = Color(0xFFF2F3F6)
     val Blue = Color(0xFF3B7BFF)
     val BlueDeep = Color(0xFF15306B)
-    val Yellow = Color(0xFFFFCD38)
+    val Yellow = Color(0xFFFFD23F)
     val OnYellow = Color(0xFF1A1300)
     val Live = Color(0xFFFF4757)
     val Online = Color(0xFF34D399)
     val Text = Color(0xFFF4F5F7)
-    val Muted = Color(0xFF8A90A0)
-    val Faint = Color(0xFF5B6070)
+    val Muted = Color(0xFF8C8CA0)
+    val Faint = Color(0xFF5A5A70)
 
     val hero = Brush.linearGradient(
-        0f to Color(0xFF1A2B55),
-        1f to Color(0xFF15171D),
+        0f to Color(0xFF22306B),
+        1f to Color(0xFF13131D),
     )
+    val Glass = Color(0x24FFFFFF)
+    val Pink = Color(0xFFFF3D6E)
 
     /** Ледь помітний кольоровий відтінок картки з тону каналу. */
     fun tint(name: String): Color = accents[(name.hashCode() and Int.MAX_VALUE) % accents.size]

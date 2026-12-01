@@ -1,5 +1,17 @@
 package ua.efir.tv.ui
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.Alignment
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -147,31 +159,15 @@ private fun EfirRoot(firstLaunch: Boolean) {
         val wide = maxWidth >= 720.dp
         Scaffold(
             containerColor = EfirColors.Background,
-            bottomBar = {
-                if (!wide) {
-                    Box {
-                        NavigationBar(containerColor = EfirColors.Card, tonalElevation = 0.dp) {
-                            tabs.forEachIndexed { index, t ->
-                                NavigationBarItem(
-                                    selected = tab == index && !guide,
-                                    onClick = { selectTab(index) },
-                                    icon = { Icon(t.icon, contentDescription = null) },
-                                    label = { Text(t.title, maxLines = 1) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = EfirColors.Yellow,
-                                        selectedTextColor = EfirColors.Yellow,
-                                        unselectedIconColor = EfirColors.Muted,
-                                        unselectedTextColor = EfirColors.Muted,
-                                        indicatorColor = EfirColors.Yellow.copy(alpha = 0.14f),
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                }
-            },
+            contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         ) { padding ->
-            Row(Modifier.fillMaxSize().padding(padding)) {
+            Box(Modifier.fillMaxSize().padding(padding)) {
+            Row(
+                Modifier.fillMaxSize().then(
+                    // Місце під плаваючою панеллю вкладок.
+                    if (!wide) Modifier.navigationBarsPadding().padding(bottom = 84.dp) else Modifier,
+                ),
+            ) {
                 if (wide) {
                     // Планшети і телевізори: бічна панель замість нижньої.
                     NavigationRail(containerColor = EfirColors.Background, modifier = Modifier.fillMaxHeight()) {
@@ -208,17 +204,31 @@ private fun EfirRoot(firstLaunch: Boolean) {
                     label = "screen",
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 ) { s ->
-                    val m = Modifier.fillMaxSize()
+                    val m = if (s == "tab:0") Modifier.fillMaxSize() else Modifier.fillMaxSize().statusBarsPadding()
                     when {
                         s == "guide" -> GuideScreen(actions, m, onBack = { guide = false })
                         s.startsWith("region:") -> RegionScreen(s.removePrefix("region:"), actions, m, onBack = { openRegion = null })
-                        s == "tab:0" -> HomeScreen(actions, m, onSearch = { focusSearch = true; selectTab(1) }, onGuide = { guide = true })
+                        s == "tab:0" -> HomeScreen(
+                            actions, m,
+                            onSearch = { focusSearch = true; selectTab(1) },
+                            onGuide = { guide = true },
+                            onRegions = { selectTab(2) },
+                            openRegion = { code -> openRegion = code },
+                        )
                         s == "tab:1" -> ChannelsScreen(actions, m, focusSearch = focusSearch, onSearchFocused = { focusSearch = false })
                         s == "tab:2" -> RegionsScreen(m, openRegion = { openRegion = it })
                         s == "tab:3" -> FavoritesScreen(actions, m, openChannels = { selectTab(1) })
                         else -> MoreScreen(m, onGuide = { guide = true })
                     }
                 }
+            }
+            if (!wide) {
+                FloatingTabs(
+                    selected = if (guide) -1 else tab,
+                    onSelect = selectTab,
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
+                )
+            }
             }
         }
     }
@@ -266,3 +276,47 @@ private fun EfirRoot(firstLaunch: Boolean) {
     }
 }
 
+
+
+/** Плаваюча скляна панель вкладок. */
+@Composable
+private fun FloatingTabs(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(34.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(66.dp)
+            .clip(shape)
+            .background(Color(0xF21A1A26))
+            .border(1.dp, Color(0x14FFFFFF), shape),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tabs.forEachIndexed { i, t ->
+            val on = i == selected
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(shape)
+                    .focusRing(shape)
+                    .clickable { onSelect(i) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Box(
+                    Modifier.size(width = 44.dp, height = 28.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(if (on) EfirColors.Yellow.copy(alpha = 0.16f) else Color.Transparent),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(t.icon, null, tint = if (on) EfirColors.Yellow else EfirColors.Muted, modifier = Modifier.size(22.dp)) }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    t.title,
+                    fontSize = 10.sp,
+                    fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium,
+                    color = if (on) Color.White else EfirColors.Muted,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
