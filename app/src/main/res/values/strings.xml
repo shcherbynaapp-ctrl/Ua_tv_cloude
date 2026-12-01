@@ -2,4 +2,9 @@
 <resources>
     <string name="app_name">Ефір</string>
     <string name="widget_description">Улюблені канали на робочому столі</string>
+    <string name="widget_now_description">Що йде зараз на головних каналах</string>
+    <string name="widget_continue_description">Останній канал одним дотиком</string>
+    <string name="widget_prime_description">Головне ввечері з відліком часу</string>
+    <string name="widget_tonight_description">Вечірня програма з нагадуваннями</string>
+    <string name="widget_news_description">Рядок новин з новинних каналів</string>
 </resources>

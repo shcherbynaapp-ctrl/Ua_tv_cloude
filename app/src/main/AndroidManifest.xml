@@ -55,6 +55,61 @@
         </receiver>
 
         <receiver
+            android:name=".widget.NowWidgetReceiver"
+            android:exported="true"
+            android:label="Зараз в ефірі">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_now" />
+        </receiver>
+        <receiver
+            android:name=".widget.ContinueWidgetReceiver"
+            android:exported="true"
+            android:label="Продовжити перегляд">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_continue" />
+        </receiver>
+        <receiver
+            android:name=".widget.PrimeWidgetReceiver"
+            android:exported="true"
+            android:label="Прайм-тайм">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_prime" />
+        </receiver>
+        <receiver
+            android:name=".widget.TonightWidgetReceiver"
+            android:exported="true"
+            android:label="Сьогодні ввечері">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tonight" />
+        </receiver>
+        <receiver
+            android:name=".widget.NewsWidgetReceiver"
+            android:exported="true"
+            android:label="Новини зараз">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_news" />
+        </receiver>
+        <receiver
             android:name=".widget.FavoritesWidgetReceiver"
             android:exported="true"
             android:label="Улюблені канали">

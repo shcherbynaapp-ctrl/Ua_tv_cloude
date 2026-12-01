@@ -122,7 +122,7 @@ class Repository(private val context: Context) {
     init {
         // Оновлюємо віджет, коли змінюються улюблені.
         scope.launch {
-            prefs.favorites.collect { ua.efir.tv.widget.FavoritesWidget.refresh(context) }
+            kotlinx.coroutines.flow.merge(prefs.favorites, prefs.recents).collect { ua.efir.tv.widget.WidgetUpdater.refreshAll(context) }
         }
         val (time, cached) = prefs.readScan()
         _results.value = cached
@@ -335,7 +335,15 @@ class Repository(private val context: Context) {
                 }
             }
             _epg.value = EpgState(loading = false, programmes = merged, error = if (merged.isEmpty()) lastError else null)
+            if (merged.isNotEmpty()) runCatching { ua.efir.tv.widget.WidgetUpdater.refreshAll(context) }
         }
+    }
+
+    /** Програма для віджетів: з кешу або мережі, чекаємо завершення. */
+    suspend fun ensureEpg() {
+        if (_epg.value.programmes.isNotEmpty()) return
+        if (epgJob?.isActive != true) loadEpg()
+        epgJob?.join()
     }
 
     fun channel(id: String): Channel? = _channels.value.firstOrNull { it.id == id }
