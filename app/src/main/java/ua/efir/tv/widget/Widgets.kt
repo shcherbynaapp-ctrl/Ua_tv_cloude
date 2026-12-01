@@ -102,7 +102,7 @@ internal object WidgetData {
     }
 
     /** Літери, яких немає в українській: так відсіюємо російськомовні канали з порад. */
-    private val russian = Regex("[ыэъёЫЭЪЁ]")
+    val russian = Regex("[ыэъёЫЭЪЁ]|(ое|ые|ый|ая)(?![а-яіїєґ])", RegexOption.IGNORE_CASE)
     private val ukrainian = Regex("[іїєґІЇЄҐ]")
 
     suspend fun logo(context: Context, ch: Channel): Bitmap? = runCatching {
