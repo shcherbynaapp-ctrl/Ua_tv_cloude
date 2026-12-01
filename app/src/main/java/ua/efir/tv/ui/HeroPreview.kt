@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -146,7 +147,7 @@ fun HeroLivePreview(channel: Channel, modifier: Modifier = Modifier) {
     val frame = PreviewFrames.frames[channel.id]
     val live = shownId == channel.id
     val videoAlpha by animateFloatAsState(if (live) 1f else 0f, tween(500), label = "preview")
-    Box(modifier) {
+    Box(modifier.clipToBounds()) {
         if (frame != null) {
             Image(frame, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }

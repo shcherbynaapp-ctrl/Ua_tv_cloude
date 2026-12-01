@@ -141,7 +141,7 @@ fun HomeScreen(
     }
     val film = remember(evening) { evening.firstOrNull { WidgetData.isFilm(it.second) } ?: evening.firstOrNull() }
     val news = remember(onAir, live) {
-        val ru = Regex("[ыэъёЫЭЪЁ]")
+        val ru = WidgetData.russian
         onAir.filter { v ->
             v.channel.categories.any { it == "news" } && v.channel.isUkrainian && !ru.containsMatchIn(v.channel.name) &&
                 !ru.containsMatchIn(live[v.channel.id]?.title.orEmpty())
