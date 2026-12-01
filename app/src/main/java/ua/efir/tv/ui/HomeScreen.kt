@@ -137,8 +137,12 @@ fun HomeScreen(
         WidgetData.evening(visibleChannels, epg.programmes, now).take(4)
     }
     val film = remember(evening) { evening.firstOrNull { WidgetData.isFilm(it.second) } ?: evening.firstOrNull() }
-    val news = remember(onAir) {
-        onAir.filter { v -> v.channel.categories.any { it == "news" } && !Regex("[ыэъё]").containsMatchIn(v.channel.name) }.take(3)
+    val news = remember(onAir, live) {
+        val ru = Regex("[ыэъёЫЭЪЁ]")
+        onAir.filter { v ->
+            v.channel.categories.any { it == "news" } && !ru.containsMatchIn(v.channel.name) &&
+                !ru.containsMatchIn(live[v.channel.id]?.title.orEmpty())
+        }.take(3)
     }
     val region = Regions.byCode(settings.myRegion)
     val regionCount = remember(visible, region) { region?.let { r -> visible.count { r.code in it.channel.regions } } ?: 0 }
