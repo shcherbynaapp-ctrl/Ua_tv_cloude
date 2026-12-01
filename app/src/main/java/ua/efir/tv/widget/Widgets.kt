@@ -97,9 +97,13 @@ internal object WidgetData {
         val favs = EfirApp.repo.prefs.favorites.value
         val byId = channels.associateBy { it.id }
         val fav = favs.mapNotNull { byId[it] }
-        val rest = channels.filter { it.id !in favs && it.isUkrainian && !it.isRegional }
+        val rest = channels.filter { it.id !in favs && it.isUkrainian && !it.isRegional && !russian.containsMatchIn(it.name) }
         return fav + rest
     }
+
+    /** Літери, яких немає в українській: так відсіюємо російськомовні канали з порад. */
+    private val russian = Regex("[ыэъёЫЭЪЁ]")
+    private val ukrainian = Regex("[іїєґІЇЄҐ]")
 
     suspend fun logo(context: Context, ch: Channel): Bitmap? = runCatching {
         val url = ch.logo ?: return null
@@ -124,7 +128,9 @@ internal object WidgetData {
             epg[ch.id].orEmpty().filter { it.start in start..to }.map { Triple(ch, it, rank) }
         }
         return list.sortedWith(
-            compareByDescending<Triple<Channel, Programme, Int>> { isFilm(it.second) }
+            compareByDescending<Triple<Channel, Programme, Int>> { !russian.containsMatchIn(it.second.title) }
+                .thenByDescending { isFilm(it.second) }
+                .thenByDescending { ukrainian.containsMatchIn(it.second.title) }
                 .thenByDescending { it.second.stop - it.second.start >= 80 * 60_000L }
                 .thenBy { it.third }
                 .thenBy { it.second.start },

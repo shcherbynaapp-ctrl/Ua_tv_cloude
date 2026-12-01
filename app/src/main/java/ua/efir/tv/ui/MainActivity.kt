@@ -25,6 +25,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -221,6 +223,14 @@ private fun EfirRoot(firstLaunch: Boolean) {
                         else -> MoreScreen(m, onGuide = { guide = true })
                     }
                 }
+            }
+            if (!guide && openRegion == null && tab == 0) {
+                // Затемнення під рядком стану, щоб годинник не зливався з контентом при прокручуванні.
+                Box(
+                    Modifier.fillMaxWidth()
+                        .windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xCC07070C), Color(0x6607070C)))),
+                )
             }
             if (!wide) {
                 FloatingTabs(

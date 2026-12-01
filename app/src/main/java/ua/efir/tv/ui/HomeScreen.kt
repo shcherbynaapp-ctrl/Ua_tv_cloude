@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -136,7 +137,9 @@ fun HomeScreen(
         WidgetData.evening(visibleChannels, epg.programmes, now).take(4)
     }
     val film = remember(evening) { evening.firstOrNull { WidgetData.isFilm(it.second) } ?: evening.firstOrNull() }
-    val news = remember(onAir) { onAir.filter { v -> v.channel.categories.any { it == "news" } }.take(3) }
+    val news = remember(onAir) {
+        onAir.filter { v -> v.channel.categories.any { it == "news" } && !Regex("[ыэъё]").containsMatchIn(v.channel.name) }.take(3)
+    }
     val region = Regions.byCode(settings.myRegion)
     val regionCount = remember(visible, region) { region?.let { r -> visible.count { r.code in it.channel.regions } } ?: 0 }
     val filters = remember(visible) {
@@ -387,7 +390,7 @@ private fun HeroPager(
             val ch = item.channel
             val p = live[ch.id]
             Box(Modifier.fillMaxSize().aurora(EfirColors.tint(ch.name)).clickable { onPlay(ch.id) }) {
-                Column(Modifier.align(Alignment.BottomStart).padding(start = 20.dp, end = 20.dp, bottom = 34.dp)) {
+                Column(Modifier.align(Alignment.BottomStart).widthIn(max = 600.dp).padding(start = 20.dp, end = 20.dp, bottom = 34.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LogoTile(ch, size = 46.dp, corner = 13.dp)
                         Spacer(Modifier.width(10.dp))
