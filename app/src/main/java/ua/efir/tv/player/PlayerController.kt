@@ -13,6 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.cast.CastPlayer
+import androidx.media3.cast.SessionAvailabilityListener
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -116,9 +119,95 @@ class PlayerController(private val context: Context, val playlist: List<String>,
             })
         }
 
+    // ------------------------------------------------------------ Google Cast
+
+    private val castContext = CastSupport.context(context)
+    private val castPlayer: CastPlayer? = castContext?.let { runCatching { CastPlayer(it) }.getOrNull() }
+
+    /** Чи є на пристрої Google Cast. */
+    val castAvailable: Boolean get() = castPlayer != null
+
+    /** Назва телевізора, на який зараз транслюється канал, або null. */
+    var castDevice by mutableStateOf<String?>(null)
+        private set
+
+    private val castListener = object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (castDevice != null) playing = isPlaying
+        }
+
+        override fun onPlaybackStateChanged(state: Int) {
+            if (castDevice == null) return
+            buffering = state == Player.STATE_BUFFERING
+            if (state == Player.STATE_READY) error = null
+        }
+
+        override fun onPlayerError(e: PlaybackException) {
+            if (castDevice == null) return
+            val ch = channel ?: return
+            // Телевізор не відкрив потік: пробуємо наступне джерело.
+            if (streamIndex < ch.streams.lastIndex) {
+                streamIndex++
+                castCurrent()
+            } else {
+                buffering = false
+                error = "Телевізор не зміг відкрити цей канал. Спробуйте інший"
+            }
+        }
+    }
+
+    private fun startCasting() {
+        val session = castContext?.sessionManager?.currentCastSession
+        castDevice = session?.castDevice?.friendlyName ?: "телевізор"
+        main.removeCallbacks(stallWatchdog)
+        main.removeCallbacks(retryRunnable)
+        player.stop()
+        castCurrent()
+    }
+
+    private fun castCurrent() {
+        val cast = castPlayer ?: return
+        val ch = channel ?: return
+        val stream = ch.streams.getOrNull(streamIndex) ?: return
+        val url = stream.url
+        val mime = when {
+            url.contains(".mpd", ignoreCase = true) -> MimeTypes.APPLICATION_MPD
+            url.contains(".mp4", ignoreCase = true) -> MimeTypes.VIDEO_MP4
+            else -> MimeTypes.APPLICATION_M3U8
+        }
+        val meta = MediaMetadata.Builder()
+            .setTitle(ch.name)
+            .setArtist(EfirApp.repo.nowPlaying(ch.id)?.title)
+            .apply { ch.logo?.let { setArtworkUri(android.net.Uri.parse(it)) } }
+            .build()
+        val item = MediaItem.Builder().setUri(url).setMimeType(mime).setMediaMetadata(meta).build()
+        error = null
+        buffering = true
+        cast.setMediaItem(item)
+        cast.prepare()
+        cast.playWhenReady = true
+        EfirApp.repo.prefs.addRecent(ch.id)
+    }
+
+    /** Повернути перегляд на телефон. */
+    fun stopCasting() {
+        castContext?.sessionManager?.endCurrentSession(true)
+    }
+
+    private fun onCastEnded() {
+        if (castDevice == null) return
+        castDevice = null
+        playCurrent(streamIndex)
+    }
+
     init {
         runCatching { connectivity?.registerDefaultNetworkCallback(networkCallback) }
-        playCurrent()
+        castPlayer?.addListener(castListener)
+        castPlayer?.setSessionAvailabilityListener(object : SessionAvailabilityListener {
+            override fun onCastSessionAvailable() = startCasting()
+            override fun onCastSessionUnavailable() = onCastEnded()
+        })
+        if (castPlayer?.isCastSessionAvailable == true) startCasting() else playCurrent()
     }
 
     private fun online(): Boolean {
@@ -148,7 +237,7 @@ class PlayerController(private val context: Context, val playlist: List<String>,
             ?: 0
         streamIndex = preferred.coerceIn(0, ch.streams.lastIndex)
         EfirApp.repo.prefs.addRecent(ch.id)
-        load(ch.streams[streamIndex], forceHls = false)
+        if (castDevice != null) castCurrent() else load(ch.streams[streamIndex], forceHls = false)
     }
 
     private fun load(stream: Stream, forceHls: Boolean) {
@@ -243,6 +332,7 @@ class PlayerController(private val context: Context, val playlist: List<String>,
     }
 
     fun togglePlay() {
+        castPlayer?.takeIf { castDevice != null }?.let { it.playWhenReady = !it.playWhenReady; return }
         if (player.isPlaying) player.pause() else {
             // Для прямого ефіру після паузи повертаємось до "живої" точки.
             if (player.isCurrentMediaItemLive) player.seekToDefaultPosition()
@@ -253,6 +343,9 @@ class PlayerController(private val context: Context, val playlist: List<String>,
     fun release() {
         main.removeCallbacksAndMessages(null)
         runCatching { connectivity?.unregisterNetworkCallback(networkCallback) }
+        // Трансляція на телевізорі триває і після закриття плеєра, як у YouTube.
+        castPlayer?.setSessionAvailabilityListener(null)
+        castPlayer?.release()
         player.release()
     }
 

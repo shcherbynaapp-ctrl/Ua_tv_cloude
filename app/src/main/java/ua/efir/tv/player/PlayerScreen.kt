@@ -49,6 +49,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.CastConnected
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Fullscreen
@@ -141,11 +143,15 @@ fun PlayerScreen(
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     LaunchedEffect(ui.hint) { if (ui.hint != null) { delay(1_200); ui.hint = null } }
 
-    when {
-        inPip -> Box(Modifier.fillMaxSize().background(Color.Black)) { VideoSurface(controller, ui, small = true) }
-        landscape -> FullscreenPlayer(controller, ui, overlay, onExit = { onFullscreen(false) }, onPip = onPip)
-        else -> PortraitPlayer(controller, ui, onClose = onClose, onPip = onPip, onFullscreen = { onFullscreen(true) })
+    var castSheet by remember { mutableStateOf(false) }
+    androidx.compose.runtime.CompositionLocalProvider(LocalOpenCast provides { castSheet = true }) {
+        when {
+            inPip -> Box(Modifier.fillMaxSize().background(Color.Black)) { VideoSurface(controller, ui, small = true) }
+            landscape -> FullscreenPlayer(controller, ui, overlay, onExit = { onFullscreen(false) }, onPip = onPip)
+            else -> PortraitPlayer(controller, ui, onClose = onClose, onPip = onPip, onFullscreen = { onFullscreen(true) })
+        }
     }
+    if (castSheet) CastSheet(controller) { castSheet = false }
 }
 
 @OptIn(UnstableApi::class)
@@ -168,6 +174,22 @@ private fun BoxScope.VideoSurface(controller: PlayerController, ui: PlayerUiStat
         onRelease = { it.player = null },
         modifier = Modifier.fillMaxSize(),
     )
+    controller.castDevice?.let { device ->
+        // Канал іде на телевізорі: замість відео показуємо, куди транслюється.
+        val openCast = LocalOpenCast.current
+        Column(
+            Modifier.fillMaxSize().background(Color(0xFF0E1016)).clickable { openCast() },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(Icons.Filled.CastConnected, null, tint = EfirColors.Yellow, modifier = Modifier.size(if (small) 28.dp else 44.dp))
+            if (!small) {
+                Spacer(Modifier.height(10.dp))
+                Text("Транслюється на «$device»", color = Color.White, style = MaterialTheme.typography.titleSmall)
+                Text("Натисніть, щоб зупинити", color = EfirColors.Muted, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
     if (controller.buffering && controller.error == null) {
         CircularProgressIndicator(Modifier.align(Alignment.Center).size(if (small) 24.dp else 44.dp), color = EfirColors.Yellow)
     }
@@ -257,6 +279,7 @@ private fun PortraitPlayer(
                     CircleIcon(Modifier.align(Alignment.TopStart).padding(10.dp), onClose) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад", tint = Color.White)
                     }
+                    CastIcon(controller, Modifier.align(Alignment.TopEnd).padding(10.dp))
                     Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
                         CircleIcon(onClick = { controller.previous(); tick++ }) { Icon(Icons.Filled.SkipPrevious, "Попередній", tint = Color.White) }
                         Spacer(Modifier.width(24.dp))
@@ -350,6 +373,14 @@ private fun InfoRow(channel: Channel, controller: PlayerController, isFavorite: 
             )
             Text(parts.joinToString(" · "), color = EfirColors.Muted, style = MaterialTheme.typography.bodyMedium)
         }
+        val openCast = LocalOpenCast.current
+        IconButton(onClick = openCast) {
+            Icon(
+                if (controller.castDevice != null) Icons.Filled.CastConnected else Icons.Filled.Cast,
+                "Показати на телевізорі",
+                tint = if (controller.castDevice != null) EfirColors.Yellow else EfirColors.Text,
+            )
+        }
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Ще", tint = EfirColors.Text) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -433,6 +464,18 @@ private fun ProgrammeItem(p: Programme, now: Long, reminded: Boolean, onClick: (
                 Text("до ${formatTime(p.stop)}", style = MaterialTheme.typography.bodySmall, color = EfirColors.Muted)
             }
         }
+    }
+}
+
+@Composable
+private fun CastIcon(controller: PlayerController, modifier: Modifier = Modifier) {
+    val openCast = LocalOpenCast.current
+    CircleIcon(modifier, openCast) {
+        Icon(
+            if (controller.castDevice != null) Icons.Filled.CastConnected else Icons.Filled.Cast,
+            "Показати на телевізорі",
+            tint = if (controller.castDevice != null) EfirColors.Yellow else Color.White,
+        )
     }
 }
 
@@ -568,6 +611,14 @@ private fun FullscreenPlayer(
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { ui.cycleResize(); poke() }) { Icon(Icons.Filled.AspectRatio, "Формат", tint = Color.White) }
                     IconButton(onClick = onPip) { Icon(Icons.Filled.PictureInPictureAlt, "Картинка в картинці", tint = Color.White) }
+                    val openCast = LocalOpenCast.current
+                    IconButton(onClick = { openCast(); poke() }) {
+                        Icon(
+                            if (controller.castDevice != null) Icons.Filled.CastConnected else Icons.Filled.Cast,
+                            "Показати на телевізорі",
+                            tint = if (controller.castDevice != null) EfirColors.Yellow else Color.White,
+                        )
+                    }
                     IconButton(onClick = { showList = true; poke() }) { Icon(Icons.AutoMirrored.Filled.List, "Список каналів", tint = Color.White) }
                     IconButton(onClick = onExit) { Icon(Icons.Filled.FullscreenExit, "Згорнути", tint = Color.White) }
                 }

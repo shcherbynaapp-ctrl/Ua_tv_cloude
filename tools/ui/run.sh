@@ -25,6 +25,8 @@ tap "Головна";  shot 11-home-again 4
 tap "Телепрограма"; shot 12-guide 8
 adb shell input keyevent KEYCODE_BACK; sleep 3
 tap "1+1 Марафон"; shot 13-player 20
+tap "Показати на телевізорі"; shot 13b-cast-sheet 6
+adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell input swipe 540 1800 540 1100 300; sleep 1; adb shell input tap 540 1300; shot 14-programme-sheet 3
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; shot 15-fullscreen 8
