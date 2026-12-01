@@ -143,7 +143,7 @@ fun HomeScreen(
     val news = remember(onAir, live) {
         val ru = Regex("[ыэъёЫЭЪЁ]")
         onAir.filter { v ->
-            v.channel.categories.any { it == "news" } && !ru.containsMatchIn(v.channel.name) &&
+            v.channel.categories.any { it == "news" } && v.channel.isUkrainian && !ru.containsMatchIn(v.channel.name) &&
                 !ru.containsMatchIn(live[v.channel.id]?.title.orEmpty())
         }.take(3)
     }
@@ -409,8 +409,9 @@ private fun HeroPager(
                         Brush.verticalGradient(
                             0f to Color.Black.copy(alpha = 0.55f),
                             0.22f to Color.Transparent,
-                            0.45f to EfirColors.Background.copy(alpha = 0.15f),
-                            0.72f to EfirColors.Background.copy(alpha = 0.85f),
+                            0.4f to EfirColors.Background.copy(alpha = 0.25f),
+                            0.62f to EfirColors.Background.copy(alpha = 0.82f),
+                            0.8f to EfirColors.Background.copy(alpha = 0.96f),
                             1f to EfirColors.Background,
                         ),
                     ),

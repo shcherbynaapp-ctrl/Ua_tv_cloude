@@ -17,6 +17,8 @@ adb shell input swipe 540 1800 540 700 400; shot 03-home-scroll 4
 # Довге натискання на картку каналу: меню.
 adb shell input swipe 200 1500 200 1500 900; shot 04-channel-menu 3
 adb shell input keyevent KEYCODE_BACK; sleep 2
+# Якщо BACK закрив застосунок, відкриваємо знову.
+adb shell am start -n ua.efir.tv/.ui.MainActivity; sleep 3
 tap "Канали";   shot 05-channels 6
 tap "Суспільне"; shot 06-channels-public 3
 tap "Регіони";  shot 07-regions 5
