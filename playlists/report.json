@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T04:59:19Z",
+ "generated": "2026-12-16T03:58:45Z",
  "sources": [
   {
    "source": "iptv-org/iptv/streams/ua.m3u",
@@ -73,7 +73,7 @@
   },
   {
    "source": "nexonic-technologies/nexonic-iptv/playlists/countries/ua.m3u",
-   "entries": 23,
+   "entries": 22,
    "new_streams": 0
   },
   {
@@ -118,7 +118,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1721
+   "ms": 1503
   },
   {
    "channel": "Channel11.ua",
@@ -139,7 +139,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2727
+   "ms": 2521
   },
   {
    "channel": "Channel24.ua",
@@ -151,7 +151,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 3354
+   "ms": 3314
   },
   {
    "channel": "366TV.ua",
@@ -163,7 +163,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1756
+   "ms": 1500
   },
   {
    "channel": "366TV.ua",
@@ -184,7 +184,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1169
+   "ms": 1120
   },
   {
    "channel": "ApostropheTV.ua",
@@ -196,7 +196,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2246
+   "ms": 2832
   },
   {
    "channel": "ArmyTV.ua",
@@ -208,7 +208,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2938
+   "ms": 3279
   },
   {
    "channel": "ArmyTV.ua",
@@ -220,7 +220,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1508
+   "ms": 1392
   },
   {
    "channel": "ArmyTV.ua",
@@ -232,7 +232,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1504
+   "ms": 1390
   },
   {
    "channel": "ATR.ua",
@@ -263,7 +263,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2420
+   "ms": 3367
   },
   {
    "channel": "BamBarBiaTV.ua",
@@ -295,7 +295,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2441
+   "ms": 2592
   },
   {
    "channel": "Channel5.ua",
@@ -307,7 +307,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2958
+   "ms": 3747
   },
   {
    "channel": "Channel5.ua",
@@ -329,7 +329,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1730
+   "ms": 2101
   },
   {
    "channel": "Channel7Ukraine.ua",
@@ -351,7 +351,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2403
+   "ms": 2591
   },
   {
    "channel": "Cherniveckiypromin.ua",
@@ -372,7 +372,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1818
+   "ms": 1491
   },
   {
    "channel": "Dacha.ua",
@@ -393,7 +393,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1821
+   "ms": 1491
   },
   {
    "channel": "DIM.ua",
@@ -424,7 +424,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1809
+   "ms": 2308
   },
   {
    "channel": "EkoTV.ua",
@@ -436,7 +436,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2434
+   "ms": 2594
   },
   {
    "channel": "EspresoTV.ua",
@@ -448,7 +448,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2959
+   "ms": 3464
   },
   {
    "channel": "EspresoTV.ua",
@@ -460,7 +460,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1713
+   "ms": 1527
   },
   {
    "channel": "EspresoTV.ua",
@@ -482,7 +482,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1742
+   "ms": 1496
   },
   {
    "channel": "FREEDOM.ua",
@@ -494,7 +494,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1738
+   "ms": 1435
   },
   {
    "channel": "FREEDOM.ua",
@@ -533,7 +533,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1799
+   "ms": 1790
   },
   {
    "channel": "HollywoodUkraine.ua",
@@ -554,7 +554,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2433
+   "ms": 2588
   },
   {
    "channel": "HopeChannelUkraine.ua",
@@ -585,7 +585,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2723
+   "ms": 2591
   },
   {
    "channel": "InterPlus.ua",
@@ -597,7 +597,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 3565
+   "ms": 4143
   },
   {
    "channel": "IRT.ua",
@@ -609,7 +609,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 2692
+   "ms": 2737
   },
   {
    "channel": "IRT.ua",
@@ -640,7 +640,7 @@
    "kind": "hls",
    "height": 480,
    "error": null,
-   "ms": 2380
+   "ms": 2592
   },
   {
    "channel": "ITV.ua",
@@ -652,7 +652,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1553
+   "ms": 1914
   },
   {
    "channel": "IzmailTV.ua",
@@ -664,7 +664,7 @@
    "kind": "hls",
    "height": 384,
    "error": null,
-   "ms": 2325
+   "ms": 2465
   },
   {
    "channel": "K2.ua",
@@ -676,7 +676,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2668
+   "ms": 2574
   },
   {
    "channel": "K2.ua",
@@ -698,7 +698,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2591
+   "ms": 2009
   },
   {
    "channel": "KonkurentUkraine.ua",
@@ -710,7 +710,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2057
+   "ms": 1954
   },
   {
    "channel": "KusKus.ua",
@@ -722,7 +722,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1517
+   "ms": 1247
   },
   {
    "channel": "Kyiv.ua",
@@ -734,7 +734,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2575
+   "ms": 3741
   },
   {
    "channel": "Kyiv.ua",
@@ -746,7 +746,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2081
+   "ms": 2482
   },
   {
    "channel": "Lale.ua",
@@ -758,7 +758,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1751
+   "ms": 2133
   },
   {
    "channel": "Lale.ua",
@@ -770,7 +770,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 2362
+   "ms": 2479
   },
   {
    "channel": "Lale.ua",
@@ -782,7 +782,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1742
+   "ms": 1970
   },
   {
    "channel": "LuxTV.ua",
@@ -794,7 +794,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2137
+   "ms": 2702
   },
   {
    "channel": "LuxTV.ua",
@@ -806,7 +806,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2031
+   "ms": 2143
   },
   {
    "channel": "M1.ua",
@@ -837,7 +837,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2125
+   "ms": 2379
   },
   {
    "channel": "M1.ua",
@@ -867,7 +867,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2634
+   "ms": 2590
   },
   {
    "channel": "Mega.ua",
@@ -934,7 +934,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2637
+   "ms": 2521
   },
   {
    "channel": "MyUkrainaPlus.ua",
@@ -946,7 +946,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2717
+   "ms": 2867
   },
   {
    "channel": "NASHEMusic.ua",
@@ -958,7 +958,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2641
+   "ms": 2541
   },
   {
    "channel": "NTN.ua",
@@ -970,7 +970,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2651
+   "ms": 2570
   },
   {
    "channel": "NTN.ua",
@@ -1048,7 +1048,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 1820
+   "ms": 2250
   },
   {
    "channel": "OTV.ua",
@@ -1078,7 +1078,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2537
+   "ms": 2994
   },
   {
    "channel": "Pershyi.ua",
@@ -1100,7 +1100,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2671
+   "ms": 2578
   },
   {
    "channel": "PixelTV.ua",
@@ -1141,7 +1141,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2659
+   "ms": 2656
   },
   {
    "channel": "RadaTV.ua",
@@ -1153,7 +1153,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2488
+   "ms": 2884
   },
   {
    "channel": "RadaTV.ua",
@@ -1175,7 +1175,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1546
+   "ms": 1294
   },
   {
    "channel": "RenomeTV.ua",
@@ -1187,7 +1187,7 @@
    "kind": "hls",
    "height": 480,
    "error": null,
-   "ms": 2468
+   "ms": 2547
   },
   {
    "channel": "Rybalka.ua",
@@ -1199,7 +1199,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1517
+   "ms": 1291
   },
   {
    "channel": "Rybalka.ua",
@@ -1211,7 +1211,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2094
+   "ms": 2262
   },
   {
    "channel": "Simon.ua",
@@ -1223,7 +1223,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 3587
+   "ms": 3755
   },
   {
    "channel": "SK1.ua",
@@ -1235,7 +1235,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1402
+   "ms": 2127
   },
   {
    "channel": "SK1.ua",
@@ -1247,7 +1247,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1393
+   "ms": 2092
   },
   {
    "channel": "Sonce.ua",
@@ -1259,7 +1259,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1823
+   "ms": 2077
   },
   {
    "channel": "SuperPlus.ua",
@@ -1280,7 +1280,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1597
+   "ms": 1496
   },
   {
    "channel": "Svarozhychy.ua",
@@ -1292,7 +1292,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1803
+   "ms": 2090
   },
   {
    "channel": "Svarozhychy.ua",
@@ -1304,7 +1304,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 2114
+   "ms": 2299
   },
   {
    "channel": "Svarozhychy.ua",
@@ -1325,7 +1325,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1843
+   "ms": 1912
   },
   {
    "channel": "TelekanalRAI.ua",
@@ -1337,7 +1337,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1070
+   "ms": 1074
   },
   {
    "channel": "Televsesvit.ua",
@@ -1349,7 +1349,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2005
+   "ms": 2322
   },
   {
    "channel": "TISTV.ua",
@@ -1390,7 +1390,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2388
+   "ms": 2519
   },
   {
    "channel": "TV4.ua",
@@ -1408,9 +1408,11 @@
    "url": "http://hls.cdn.ua/tva.ua_live/livestream/chunklist_w396178779.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "http": 404,
-   "error": "HTTP 404"
+   "ok": true,
+   "kind": "hls",
+   "height": null,
+   "error": null,
+   "ms": 1335
   },
   {
    "channel": "TVA.ua",
@@ -1418,9 +1420,11 @@
    "url": "https://rtsp.cdn.ua/tva.ua_live/_definst_/livestream/playlist.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "http": 404,
-   "error": "HTTP 404"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 3003
   },
   {
    "channel": "TVA.ua",
@@ -1428,9 +1432,11 @@
    "url": "http://hls.cdn.ua/tva.ua_live/livestream/playlist.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "http": 404,
-   "error": "HTTP 404"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 1783
   },
   {
    "channel": "TVA.ua",
@@ -1438,9 +1444,11 @@
    "url": "http://rtsp.cdn.ua/tva.ua_live/livestream/playlist.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "http": 404,
-   "error": "HTTP 404"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 1977
   },
   {
    "channel": "TVA.ua",
@@ -1448,9 +1456,11 @@
    "url": "https://hls.cdn.ua/tva.ua_live/livestream/chunklist_.m3u8",
    "source": "Free-TV/IPTV/playlist.m3u8",
    "iptv_org": false,
-   "ok": false,
-   "http": 404,
-   "error": "HTTP 404"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 2942
   },
   {
    "channel": "UPLTV.ua",
@@ -1489,7 +1499,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1131
+   "ms": 1116
   },
   {
    "channel": "DonbassOnline.ua",
@@ -1510,7 +1520,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1867
+   "ms": 2160
   },
   {
    "channel": "ObshchestvennoeNezavisimoeTelevidenie.ua",
@@ -1522,7 +1532,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1130
+   "ms": 1106
   },
   {
    "channel": "OrbitaTV.ua",
@@ -1534,7 +1544,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1622
+   "ms": 2201
   },
   {
    "channel": "PervyygorodskoyOdessa.ua",
@@ -1546,7 +1556,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 1514
+   "ms": 1474
   },
   {
    "channel": "PervyygorodskoyOdessa.ua",
@@ -1558,7 +1568,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1547
+   "ms": 1484
   },
   {
    "channel": "PervyygorodskoyOdessa.ua",
@@ -1570,7 +1580,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 3445
+   "ms": 3827
   },
   {
    "channel": "PervyygorodskoyOdessa.ua",
@@ -1628,7 +1638,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1342
+   "ms": 1699
   },
   {
    "channel": "SferaTV.ua",
@@ -1640,7 +1650,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2367
+   "ms": 2505
   },
   {
    "channel": "Reporter.ua",
@@ -1652,7 +1662,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1382
+   "ms": 2025
   },
   {
    "channel": "Ternopil1.ua",
@@ -1709,7 +1719,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 1108
+   "ms": 1322
   },
   {
    "channel": "UTravel.ua",
@@ -1720,7 +1730,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 1244
+   "ms": 1278
   },
   {
    "channel": "TvoyeKinoHit.ua",
@@ -1731,7 +1741,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 1263
+   "ms": 1308
   },
   {
    "channel": "TvoyeKinoAction.ua",
@@ -1742,7 +1752,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 1239
+   "ms": 1308
   },
   {
    "channel": "TvoyeKinoRelax.ua",
@@ -1753,7 +1763,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 1252
+   "ms": 1299
   },
   {
    "channel": "NovosilkyTV.ua",
@@ -1765,7 +1775,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2476
+   "ms": 2641
   },
   {
    "channel": "SuspilneOdesa.ua",
@@ -1787,7 +1797,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1329
+   "ms": 1885
   },
   {
    "channel": "SuspilneMykolaiv.ua",
@@ -1809,7 +1819,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1594
+   "ms": 1492
   },
   {
    "channel": "SuspilneUzhhorod.ua",
@@ -1841,7 +1851,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2058
+   "ms": 2852
   },
   {
    "channel": "SuspilneKrym.ua",
@@ -1903,7 +1913,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1689
+   "ms": 1526
   },
   {
    "channel": "SuspilneSport.ua",
@@ -1925,7 +1935,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1117
+   "ms": 1665
   },
   {
    "channel": "SuspilneSport.ua",
@@ -1947,7 +1957,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1557
+   "ms": 1332
   },
   {
    "channel": "SuspilneDnipro.ua",
@@ -1969,7 +1979,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1143
+   "ms": 1541
   },
   {
    "channel": "SuspilneKyiv.ua",
@@ -2000,7 +2010,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1678
+   "ms": 1928
   },
   {
    "channel": "SuspilneKyiv.ua",
@@ -2031,7 +2041,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1154
+   "ms": 1655
   },
   {
    "channel": "SuspilneLutsk.ua",
@@ -2063,7 +2073,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1504
+   "ms": 1488
   },
   {
    "channel": "SuspilneVinnytsia.ua",
@@ -2085,7 +2095,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1506
+   "ms": 1464
   },
   {
    "channel": "SuspilneZhytomyr.ua",
@@ -2107,7 +2117,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1124
+   "ms": 1795
   },
   {
    "channel": "SuspilneZhytomyr.ua",
@@ -2119,7 +2129,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1556
+   "ms": 1334
   },
   {
    "channel": "SuspilneKropyvnytskyi.ua",
@@ -2141,7 +2151,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1125
+   "ms": 1519
   },
   {
    "channel": "SuspilneTernopil.ua",
@@ -2163,7 +2173,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1119
+   "ms": 1477
   },
   {
    "channel": "SuspilneChernivtsi.ua",
@@ -2185,7 +2195,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1126
+   "ms": 1387
   },
   {
    "channel": "SuspilneChernihiv.ua",
@@ -2207,7 +2217,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1125
+   "ms": 1637
   },
   {
    "channel": "SuspilneZaporizhzhya.ua",
@@ -2229,7 +2239,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1503
+   "ms": 1637
   },
   {
    "channel": "SuspilneLviv.ua",
@@ -2280,7 +2290,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1542
+   "ms": 1323
   },
   {
    "channel": "SuspilneSumy.ua",
@@ -2302,7 +2312,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1138
+   "ms": 1564
   },
   {
    "channel": "SuspilneKharkiv.ua",
@@ -2344,7 +2354,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1521
+   "ms": 1334
   },
   {
    "channel": "PLUSPLUS.ua",
@@ -2355,7 +2365,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 1220
+   "ms": 1303
   },
   {
    "channel": "PLUSPLUS.ua",
@@ -2415,7 +2425,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1129
+   "ms": 1549
   },
   {
    "channel": "ICTV2.ua",
@@ -2522,7 +2532,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2099
+   "ms": 2107
   },
   {
    "channel": "2Plus2.ua",
@@ -2573,7 +2583,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2202
+   "ms": 1977
   },
   {
    "channel": "M2.ua",
@@ -2613,7 +2623,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1154
+   "ms": 1408
   },
   {
    "channel": "EnterFilm.ua",
@@ -2652,7 +2662,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 28776
+   "ms": 28780
   },
   {
    "channel": "6sotok.ua",
@@ -2742,7 +2752,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2182
+   "ms": 2064
   },
   {
    "channel": "Fauna.ua",
@@ -2783,7 +2793,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1576
+   "ms": 1347
   },
   {
    "channel": "ICTV.ua",
@@ -2998,7 +3008,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1694
+   "ms": 1724
   },
   {
    "channel": "QuizTV.ua",
@@ -3078,7 +3088,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1475
+   "ms": 2082
   },
   {
    "channel": "STB.ua",
@@ -3205,7 +3215,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2087
+   "ms": 1956
   },
   {
    "channel": "NikiJunior.ua",
@@ -3217,7 +3227,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1436
+   "ms": 1435
   },
   {
    "channel": "NikiKids.ua",
@@ -3239,7 +3249,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2121
+   "ms": 1981
   },
   {
    "channel": "NikiKids.ua",
@@ -3271,7 +3281,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1536
+   "ms": 1385
   },
   {
    "channel": "UAMusic.ua",
@@ -3293,7 +3303,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2285
+   "ms": 1891
   },
   {
    "channel": "VivaLatino.ua",
@@ -3315,7 +3325,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2338
+   "ms": 2215
   },
   {
    "channel": "FashionTV.ua",
@@ -3337,7 +3347,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1489
+   "ms": 1363
   },
   {
    "channel": "RAZ3.ua",
@@ -3349,7 +3359,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1663
+   "ms": 1611
   },
   {
    "channel": "SoncePlus.ua",
@@ -3361,7 +3371,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1626
+   "ms": 1573
   },
   {
    "channel": "Fashion.ua",
@@ -3392,7 +3402,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1508
+   "ms": 1336
   },
   {
    "channel": "eQtv.ua",
@@ -3413,7 +3423,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2219
+   "ms": 1840
   },
   {
    "channel": "DonechchynaTV.ua",
@@ -3455,7 +3465,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1492
+   "ms": 1332
   },
   {
    "channel": "Priamyi.ua",
@@ -3467,7 +3477,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1654
+   "ms": 2264
   },
   {
    "channel": "SonataTV.ua",
@@ -3479,7 +3489,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1831
+   "ms": 1987
   },
   {
    "channel": "UAFashionTV.ua",
@@ -3491,7 +3501,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2098
+   "ms": 1953
   },
   {
    "channel": "KvartalTV.ua",
@@ -3607,7 +3617,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1834
+   "ms": 2561
   },
   {
    "channel": "Skrypinua.ua",
@@ -3639,7 +3649,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1593
+   "ms": 2127
   }
  ]
 }
