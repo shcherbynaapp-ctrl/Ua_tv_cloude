@@ -1,5 +1,5 @@
 #EXTM3U
-# Згенеровано tools/streams/build.py 2026-12-18 04:02 UTC
+# Згенеровано tools/streams/build.py 2026-12-19 03:57 UTC
 
 #EXTINF:-1 tvg-id="1Plus1Ukraina.ua" tvg-logo="https://i.imgur.com/FlG7npq.png" group-title="general",1+1 Ukraina [Geo-blocked]
 http://stream.mcquack.net/219/index.m3u8
