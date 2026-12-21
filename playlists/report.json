@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T03:57:26Z",
+ "generated": "2026-12-21T04:13:11Z",
  "sources": [
   {
    "source": "iptv-org/iptv/streams/ua.m3u",
@@ -53,7 +53,7 @@
   },
   {
    "source": "aria-tv/aria/stable/ukraine.m3u",
-   "entries": 6,
+   "entries": 5,
    "new_streams": 0
   },
   {
@@ -68,12 +68,12 @@
   },
   {
    "source": "psychokiller90/iptv-autopilot/playlists/countries/ua.m3u",
-   "entries": 27,
+   "entries": 24,
    "new_streams": 0
   },
   {
    "source": "nexonic-technologies/nexonic-iptv/playlists/countries/ua.m3u",
-   "entries": 21,
+   "entries": 20,
    "new_streams": 0
   },
   {
@@ -118,7 +118,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 945
+   "ms": 964
   },
   {
    "channel": "Channel11.ua",
@@ -139,7 +139,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1867
+   "ms": 2583
   },
   {
    "channel": "Channel24.ua",
@@ -151,7 +151,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2325
+   "ms": 2241
   },
   {
    "channel": "366TV.ua",
@@ -163,7 +163,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 976
+   "ms": 955
   },
   {
    "channel": "366TV.ua",
@@ -184,7 +184,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 791
+   "ms": 804
   },
   {
    "channel": "ApostropheTV.ua",
@@ -196,7 +196,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2301
+   "ms": 1816
   },
   {
    "channel": "ArmyTV.ua",
@@ -208,7 +208,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2707
+   "ms": 3009
   },
   {
    "channel": "ArmyTV.ua",
@@ -220,7 +220,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 981
+   "ms": 998
   },
   {
    "channel": "ArmyTV.ua",
@@ -232,7 +232,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1008
+   "ms": 1003
   },
   {
    "channel": "ATR.ua",
@@ -259,8 +259,11 @@
    "url": "https://avers.pp.ua/hls/efir.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "ok": true,
+   "kind": "hls",
+   "height": null,
+   "error": null,
+   "ms": 2156
   },
   {
    "channel": "BamBarBiaTV.ua",
@@ -269,7 +272,8 @@
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "http": 404,
+   "error": "HTTP 404"
   },
   {
    "channel": "BamBarBiaTV.ua",
@@ -278,7 +282,8 @@
    "source": "uAltair/Playlists/KS.m3u",
    "iptv_org": false,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "http": 404,
+   "error": "HTTP 404"
   },
   {
    "channel": "BlackSeaTV.ua",
@@ -290,7 +295,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2309
+   "ms": 1614
   },
   {
    "channel": "Channel5.ua",
@@ -302,7 +307,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2694
+   "ms": 2557
   },
   {
    "channel": "Channel5.ua",
@@ -321,7 +326,8 @@
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "http": 404,
+   "error": "HTTP 404"
   },
   {
    "channel": "Channel7Ukraine.ua",
@@ -343,7 +349,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2327
+   "ms": 1565
   },
   {
    "channel": "Cherniveckiypromin.ua",
@@ -364,7 +370,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 964
+   "ms": 952
   },
   {
    "channel": "Dacha.ua",
@@ -385,7 +391,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 953
+   "ms": 971
   },
   {
    "channel": "DIM.ua",
@@ -416,7 +422,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1631
+   "ms": 1401
   },
   {
    "channel": "EkoTV.ua",
@@ -428,7 +434,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2286
+   "ms": 1585
   },
   {
    "channel": "EspresoTV.ua",
@@ -440,7 +446,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2553
+   "ms": 2987
   },
   {
    "channel": "EspresoTV.ua",
@@ -452,7 +458,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 958
+   "ms": 944
   },
   {
    "channel": "EspresoTV.ua",
@@ -474,7 +480,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 930
+   "ms": 961
   },
   {
    "channel": "FREEDOM.ua",
@@ -486,7 +492,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 981
+   "ms": 955
   },
   {
    "channel": "FREEDOM.ua",
@@ -525,7 +531,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1148
+   "ms": 1291
   },
   {
    "channel": "HollywoodUkraine.ua",
@@ -534,7 +540,7 @@
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "error": "URLError: <urlopen error timed out>"
   },
   {
    "channel": "HopeChannelUkraine.ua",
@@ -546,7 +552,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2284
+   "ms": 1559
   },
   {
    "channel": "HopeChannelUkraine.ua",
@@ -577,7 +583,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2006
+   "ms": 1877
   },
   {
    "channel": "InterPlus.ua",
@@ -589,7 +595,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 4610
+   "ms": 4601
   },
   {
    "channel": "IRT.ua",
@@ -597,9 +603,11 @@
    "url": "https://stream.irt.ua/memfs/8fac7cbb-3356-4a03-bb77-4439b727ebd2.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "http": 404,
-   "error": "HTTP 404"
+   "ok": true,
+   "kind": "hls",
+   "height": 576,
+   "error": null,
+   "ms": 2079
   },
   {
    "channel": "IRT.ua",
@@ -630,7 +638,7 @@
    "kind": "hls",
    "height": 480,
    "error": null,
-   "ms": 1931
+   "ms": 1845
   },
   {
    "channel": "ITV.ua",
@@ -638,8 +646,11 @@
    "url": "http://cdn10.live-tv.od.ua:8081/itvrv/abr/playlist.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 1476
   },
   {
    "channel": "IzmailTV.ua",
@@ -651,7 +662,7 @@
    "kind": "hls",
    "height": 384,
    "error": null,
-   "ms": 1805
+   "ms": 1827
   },
   {
    "channel": "K2.ua",
@@ -663,7 +674,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1995
+   "ms": 1988
   },
   {
    "channel": "K2.ua",
@@ -685,7 +696,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1292
+   "ms": 1347
   },
   {
    "channel": "KonkurentUkraine.ua",
@@ -697,7 +708,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1263
+   "ms": 1354
   },
   {
    "channel": "KusKus.ua",
@@ -709,7 +720,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 763
+   "ms": 806
   },
   {
    "channel": "Kyiv.ua",
@@ -721,7 +732,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2570
+   "ms": 2300
   },
   {
    "channel": "Kyiv.ua",
@@ -733,7 +744,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1961
+   "ms": 1613
   },
   {
    "channel": "Lale.ua",
@@ -745,7 +756,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1753
+   "ms": 1751
   },
   {
    "channel": "Lale.ua",
@@ -757,7 +768,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 2005
+   "ms": 1812
   },
   {
    "channel": "Lale.ua",
@@ -769,7 +780,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1451
+   "ms": 1429
   },
   {
    "channel": "LuxTV.ua",
@@ -781,7 +792,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1463
+   "ms": 1483
   },
   {
    "channel": "LuxTV.ua",
@@ -793,7 +804,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1455
+   "ms": 1489
   },
   {
    "channel": "M1.ua",
@@ -802,7 +813,7 @@
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "error": "URLError: <urlopen error timed out>"
   },
   {
    "channel": "M1.ua",
@@ -824,7 +835,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1581
+   "ms": 1609
   },
   {
    "channel": "M1.ua",
@@ -842,7 +853,7 @@
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "error": "URLError: <urlopen error timed out>"
   },
   {
    "channel": "Mega.ua",
@@ -854,7 +865,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1887
+   "ms": 2011
   },
   {
    "channel": "Mega.ua",
@@ -921,7 +932,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2038
+   "ms": 1839
   },
   {
    "channel": "MyUkrainaPlus.ua",
@@ -933,7 +944,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2318
+   "ms": 2290
   },
   {
    "channel": "NASHEMusic.ua",
@@ -945,7 +956,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1846
+   "ms": 1870
   },
   {
    "channel": "NTN.ua",
@@ -957,7 +968,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1850
+   "ms": 1838
   },
   {
    "channel": "NTN.ua",
@@ -1013,7 +1024,7 @@
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "error": "URLError: <urlopen error timed out>"
   },
   {
    "channel": "OnePlanet.ua",
@@ -1031,9 +1042,11 @@
    "url": "https://stream.otv.ua/memfs/028e5947-073f-4b4e-a47f-70e59ca3ee36.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "http": 404,
-   "error": "HTTP 404"
+   "ok": true,
+   "kind": "hls",
+   "height": 576,
+   "error": null,
+   "ms": 2148
   },
   {
    "channel": "OTV.ua",
@@ -1063,7 +1076,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2581
+   "ms": 2548
   },
   {
    "channel": "Pershyi.ua",
@@ -1085,7 +1098,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1927
+   "ms": 1799
   },
   {
    "channel": "PixelTV.ua",
@@ -1126,7 +1139,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1920
+   "ms": 1818
   },
   {
    "channel": "RadaTV.ua",
@@ -1138,7 +1151,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2576
+   "ms": 1934
   },
   {
    "channel": "RadaTV.ua",
@@ -1160,7 +1173,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 804
+   "ms": 830
   },
   {
    "channel": "RenomeTV.ua",
@@ -1172,7 +1185,7 @@
    "kind": "hls",
    "height": 480,
    "error": null,
-   "ms": 1843
+   "ms": 1867
   },
   {
    "channel": "Rybalka.ua",
@@ -1184,7 +1197,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 818
+   "ms": 844
   },
   {
    "channel": "Rybalka.ua",
@@ -1196,7 +1209,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1507
+   "ms": 1612
   },
   {
    "channel": "Simon.ua",
@@ -1208,7 +1221,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 3049
+   "ms": 2523
   },
   {
    "channel": "SK1.ua",
@@ -1216,8 +1229,11 @@
    "url": "http://cdn10.live-tv.od.ua:8081/sk1zt/sk1zt720p/playlist.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 1553
   },
   {
    "channel": "SK1.ua",
@@ -1225,8 +1241,11 @@
    "url": "http://cdn10.live-tv.od.ua:8081/sk1zt/sk1zt-abr/playlist.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 1529
   },
   {
    "channel": "Sonce.ua",
@@ -1238,7 +1257,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1454
+   "ms": 1505
   },
   {
    "channel": "SuperPlus.ua",
@@ -1247,7 +1266,7 @@
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "error": "URLError: <urlopen error timed out>"
   },
   {
    "channel": "SuperPlus.ua",
@@ -1259,7 +1278,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1261
+   "ms": 981
   },
   {
    "channel": "Svarozhychy.ua",
@@ -1271,7 +1290,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1525
+   "ms": 1852
   },
   {
    "channel": "Svarozhychy.ua",
@@ -1283,7 +1302,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 1668
+   "ms": 1623
   },
   {
    "channel": "Svarozhychy.ua",
@@ -1304,7 +1323,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1488
+   "ms": 1413
   },
   {
    "channel": "TelekanalRAI.ua",
@@ -1316,7 +1335,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 769
+   "ms": 784
   },
   {
    "channel": "Televsesvit.ua",
@@ -1328,7 +1347,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1600
+   "ms": 1772
   },
   {
    "channel": "TISTV.ua",
@@ -1369,7 +1388,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1790
+   "ms": 1753
   },
   {
    "channel": "TV4.ua",
@@ -1391,7 +1410,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 820
+   "ms": 879
   },
   {
    "channel": "TVA.ua",
@@ -1403,7 +1422,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 2056
+   "ms": 2047
   },
   {
    "channel": "TVA.ua",
@@ -1415,7 +1434,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1173
+   "ms": 1186
   },
   {
    "channel": "TVA.ua",
@@ -1427,7 +1446,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1331
+   "ms": 1202
   },
   {
    "channel": "TVA.ua",
@@ -1439,7 +1458,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1978
+   "ms": 2051
   },
   {
    "channel": "UPLTV.ua",
@@ -1448,7 +1467,7 @@
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "error": "URLError: <urlopen error timed out>"
   },
   {
    "channel": "Z.ua",
@@ -1478,7 +1497,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 787
+   "ms": 801
   },
   {
    "channel": "DonbassOnline.ua",
@@ -1499,7 +1518,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1919
+   "ms": 1613
   },
   {
    "channel": "ObshchestvennoeNezavisimoeTelevidenie.ua",
@@ -1511,7 +1530,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 817
+   "ms": 802
   },
   {
    "channel": "OrbitaTV.ua",
@@ -1523,7 +1542,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2089
+   "ms": 1946
   },
   {
    "channel": "PervyygorodskoyOdessa.ua",
@@ -1535,7 +1554,7 @@
    "kind": "hls",
    "height": 576,
    "error": null,
-   "ms": 1070
+   "ms": 1083
   },
   {
    "channel": "PervyygorodskoyOdessa.ua",
@@ -1547,7 +1566,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1054
+   "ms": 1072
   },
   {
    "channel": "PervyygorodskoyOdessa.ua",
@@ -1555,8 +1574,11 @@
    "url": "https://live.1tv.od.ua/stream1/channel1/playlist.m3u8",
    "source": "Free-TV/IPTV/playlist.m3u8",
    "iptv_org": false,
-   "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "ok": true,
+   "kind": "hls",
+   "height": 1080,
+   "error": null,
+   "ms": 2892
   },
   {
    "channel": "PervyygorodskoyOdessa.ua",
@@ -1565,7 +1587,8 @@
    "source": "uAltair/Playlists/KS.m3u",
    "iptv_org": false,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "http": 404,
+   "error": "HTTP 404"
   },
   {
    "channel": "PravdaTUT.ua",
@@ -1609,8 +1632,11 @@
    "url": "http://cdn10.live-tv.od.ua:8081/sferarv/sferarv-abr/playlist.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 1472
   },
   {
    "channel": "SferaTV.ua",
@@ -1622,7 +1648,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1777
+   "ms": 1855
   },
   {
    "channel": "Reporter.ua",
@@ -1630,8 +1656,11 @@
    "url": "http://cdn1.live-tv.od.ua:8081/31chod/31chod-abr/31chod/31chod/playlist.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "ok": true,
+   "kind": "hls",
+   "height": 720,
+   "error": null,
+   "ms": 1454
   },
   {
    "channel": "Ternopil1.ua",
@@ -1684,9 +1713,11 @@
    "url": "https://twitch.n4ri.xyz/tv7kharkov/index.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": false,
-   "http": 502,
-   "error": "HTTP 502"
+   "ok": true,
+   "kind": "hls",
+   "height": 576,
+   "error": null,
+   "ms": 1066
   },
   {
    "channel": "UTravel.ua",
@@ -1697,7 +1728,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 922
+   "ms": 892
   },
   {
    "channel": "TvoyeKinoHit.ua",
@@ -1708,7 +1739,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 1060
+   "ms": 1061
   },
   {
    "channel": "TvoyeKinoAction.ua",
@@ -1719,7 +1750,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 1059
+   "ms": 1071
   },
   {
    "channel": "TvoyeKinoRelax.ua",
@@ -1762,7 +1793,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1244
+   "ms": 1359
   },
   {
    "channel": "SuspilneMykolaiv.ua",
@@ -1784,7 +1815,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 2039
+   "ms": 1213
   },
   {
    "channel": "SuspilneUzhhorod.ua",
@@ -1816,7 +1847,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1796
+   "ms": 1444
   },
   {
    "channel": "SuspilneKrym.ua",
@@ -1878,7 +1909,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1429
+   "ms": 1056
   },
   {
    "channel": "SuspilneSport.ua",
@@ -1900,7 +1931,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1369
+   "ms": 1219
   },
   {
    "channel": "SuspilneSport.ua",
@@ -1922,7 +1953,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1479
+   "ms": 954
   },
   {
    "channel": "SuspilneDnipro.ua",
@@ -1944,7 +1975,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1307
+   "ms": 993
   },
   {
    "channel": "SuspilneKyiv.ua",
@@ -1975,7 +2006,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1182
+   "ms": 1315
   },
   {
    "channel": "SuspilneKyiv.ua",
@@ -2006,7 +2037,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1323
+   "ms": 845
   },
   {
    "channel": "SuspilneLutsk.ua",
@@ -2038,7 +2069,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1148
+   "ms": 915
   },
   {
    "channel": "SuspilneVinnytsia.ua",
@@ -2060,7 +2091,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1023
+   "ms": 1029
   },
   {
    "channel": "SuspilneZhytomyr.ua",
@@ -2082,7 +2113,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1014
+   "ms": 944
   },
   {
    "channel": "SuspilneZhytomyr.ua",
@@ -2094,7 +2125,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1156
+   "ms": 1020
   },
   {
    "channel": "SuspilneKropyvnytskyi.ua",
@@ -2116,7 +2147,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1337
+   "ms": 1137
   },
   {
    "channel": "SuspilneTernopil.ua",
@@ -2138,7 +2169,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1078
+   "ms": 1072
   },
   {
    "channel": "SuspilneChernivtsi.ua",
@@ -2160,7 +2191,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1285
+   "ms": 984
   },
   {
    "channel": "SuspilneChernihiv.ua",
@@ -2182,7 +2213,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1107
+   "ms": 1330
   },
   {
    "channel": "SuspilneZaporizhzhya.ua",
@@ -2204,7 +2235,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 987
+   "ms": 1354
   },
   {
    "channel": "SuspilneLviv.ua",
@@ -2255,7 +2286,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 920
+   "ms": 1056
   },
   {
    "channel": "SuspilneSumy.ua",
@@ -2277,7 +2308,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1191
+   "ms": 1088
   },
   {
    "channel": "SuspilneKharkiv.ua",
@@ -2319,7 +2350,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1240
+   "ms": 1118
   },
   {
    "channel": "PLUSPLUS.ua",
@@ -2330,7 +2361,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 973
+   "ms": 889
   },
   {
    "channel": "PLUSPLUS.ua",
@@ -2367,11 +2398,9 @@
    "url": "http://edge01.cdn.omxx.net/live/ua/ua/unit/tet/index.m3u8",
    "source": "iptv-org/iptv/streams/ua.m3u",
    "iptv_org": true,
-   "ok": true,
-   "kind": "hls",
-   "height": 1080,
-   "error": null,
-   "ms": 836
+   "ok": false,
+   "http": 403,
+   "error": "HTTP 403"
   },
   {
    "channel": "TET.ua",
@@ -2412,7 +2441,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1434
+   "ms": 1433
   },
   {
    "channel": "1Plus1Ukraina.ua",
@@ -2443,7 +2472,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1105
+   "ms": 1164
   },
   {
    "channel": "ICTV2.ua",
@@ -2560,7 +2589,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1663
+   "ms": 1654
   },
   {
    "channel": "M2.ua",
@@ -2600,7 +2629,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1375
+   "ms": 1360
   },
   {
    "channel": "EnterFilm.ua",
@@ -2639,7 +2668,7 @@
    "ok": true,
    "kind": "direct",
    "error": null,
-   "ms": 28610
+   "ms": 28730
   },
   {
    "channel": "6sotok.ua",
@@ -2729,7 +2758,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1831
+   "ms": 1576
   },
   {
    "channel": "Fauna.ua",
@@ -2770,7 +2799,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1021
+   "ms": 943
   },
   {
    "channel": "ICTV.ua",
@@ -2985,7 +3014,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1329
+   "ms": 1317
   },
   {
    "channel": "QuizTV.ua",
@@ -3065,7 +3094,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1400
+   "ms": 1449
   },
   {
    "channel": "STB.ua",
@@ -3192,7 +3221,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 2012
+   "ms": 1477
   },
   {
    "channel": "NikiJunior.ua",
@@ -3204,7 +3233,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1042
+   "ms": 1028
   },
   {
    "channel": "NikiKids.ua",
@@ -3226,7 +3255,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1977
+   "ms": 1483
   },
   {
    "channel": "NikiKids.ua",
@@ -3258,7 +3287,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1095
+   "ms": 937
   },
   {
    "channel": "UAMusic.ua",
@@ -3280,7 +3309,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1688
+   "ms": 1385
   },
   {
    "channel": "VivaLatino.ua",
@@ -3302,7 +3331,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1698
+   "ms": 1571
   },
   {
    "channel": "FashionTV.ua",
@@ -3324,7 +3353,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1467
+   "ms": 1121
   },
   {
    "channel": "RAZ3.ua",
@@ -3336,7 +3365,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1447
+   "ms": 1127
   },
   {
    "channel": "SoncePlus.ua",
@@ -3348,7 +3377,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1452
+   "ms": 1076
   },
   {
    "channel": "Fashion.ua",
@@ -3379,7 +3408,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1214
+   "ms": 925
   },
   {
    "channel": "eQtv.ua",
@@ -3400,7 +3429,7 @@
    "kind": "hls",
    "height": 720,
    "error": null,
-   "ms": 1543
+   "ms": 1407
   },
   {
    "channel": "DonechchynaTV.ua",
@@ -3429,7 +3458,8 @@
    "source": "gpucc/iptv_nexus/iptv/streams/ua.m3u",
    "iptv_org": false,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "http": 404,
+   "error": "HTTP 404"
   },
   {
    "channel": "PravdaTUTLviv.ua",
@@ -3441,7 +3471,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1399
+   "ms": 958
   },
   {
    "channel": "Priamyi.ua",
@@ -3453,7 +3483,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1299
+   "ms": 1601
   },
   {
    "channel": "SonataTV.ua",
@@ -3465,7 +3495,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1313
+   "ms": 1592
   },
   {
    "channel": "UAFashionTV.ua",
@@ -3477,7 +3507,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1818
+   "ms": 1493
   },
   {
    "channel": "KvartalTV.ua",
@@ -3513,7 +3543,8 @@
    "source": "uAltair/Playlists/KS.m3u",
    "iptv_org": false,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "http": 404,
+   "error": "HTTP 404"
   },
   {
    "channel": "Akademiya.ua",
@@ -3522,7 +3553,7 @@
    "source": "uAltair/Playlists/KS.m3u",
    "iptv_org": false,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "channel": "GalychynaTV.ua",
@@ -3541,7 +3572,8 @@
    "source": "Karto4an/iptv/ukr.m3u",
    "iptv_org": false,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "http": 404,
+   "error": "HTTP 404"
   },
   {
    "channel": "IDFashion.ua",
@@ -3578,7 +3610,8 @@
    "source": "Karto4an/iptv/ukr.m3u",
    "iptv_org": false,
    "ok": false,
-   "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+   "http": 404,
+   "error": "HTTP 404"
   },
   {
    "channel": "LanetTV.ua",
@@ -3590,7 +3623,7 @@
    "kind": "hls",
    "height": null,
    "error": null,
-   "ms": 1799
+   "ms": 1684
   },
   {
    "channel": "Skrypinua.ua",
@@ -3622,7 +3655,7 @@
    "kind": "hls",
    "height": 1080,
    "error": null,
-   "ms": 1310
+   "ms": 1276
   }
  ]
 }
